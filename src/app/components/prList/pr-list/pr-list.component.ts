@@ -9,9 +9,11 @@ import {
   OnChanges,
   SimpleChanges,
   signal,
+  ChangeDetectorRef
 } from '@angular/core';
 import { PrModel } from 'src/app/models/Pr';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import {
   IonGrid,
   IonRow,
@@ -30,16 +32,18 @@ import {
   IonTabs,
   IonTitle,
   IonToolbar,
+  IonModal,
+  IonItem,
+  IonInput,
+  ToastController,
 } from '@ionic/angular/standalone';
-import { AlertController } from '@ionic/angular';
 import { PrestazionePipe } from 'src/app/pipes/prestazione/prestazione.pipe';
 import { CustomSorterPipe } from '../../pipes/customSorter.pipe';
 import { PaginatorComponent } from '../../paginator/paginator.component';
 import { PaginationOptions } from 'src/app/models/paginationOptions';
 import { FilterPipe } from "../../pipes/customFilter/filterPipe.pipe";
-import {
+import confetti from 'canvas-confetti';
 
-} from '@ionic/angular/standalone';
 @Component({
   selector: 'app-pr-list',
   templateUrl: './pr-list.component.html',
@@ -49,6 +53,7 @@ import {
     IonButtons,
     IonFab,
     CommonModule,
+    FormsModule,
     IonGrid,
     IonCard,
     IonCol,
@@ -60,8 +65,8 @@ import {
     CustomSorterPipe,
     IonSearchbar,
     FilterPipe,
-    IonContent, IonHeader, IonIcon, IonTab, IonTabBar, IonTabButton, IonTabs, IonTitle, IonToolbar
-
+    IonContent, IonHeader, IonIcon, IonTab, IonTabBar, IonTabButton, IonTabs, IonTitle, IonToolbar,
+    IonModal, IonItem, IonInput
 ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -80,162 +85,119 @@ export class PrListComponent implements OnInit, OnChanges {
   @Input() prList: PrModel[] = [];
   @Input() unity: string = ' Kg ';
   @Output() editedPrList = new EventEmitter<PrModel[]>();
-filter: any = undefined;
+  filter: any = undefined;
 
-  makeAlert4kg(pr: PrModel, title: string) {
-    console.log('make alert for Kg', pr);
-    return this.alertCtrl.create({
-      header: title,
-      inputs: [
-        {
-          name: 'prestazione',
-          placeholder: 'massimale',
-          type: 'number',
-          label: 'prestazione',
-          value: pr.prestazione,
-        },
-        {
-          name: 'data',
-          placeholder: 'data',
-          type: 'date',
-          value: new Date(pr.date).toISOString().split('T')[0],
-        },
-        {
-          name: 'note',
-          type: 'text',
-          value: pr.note,
-        },
-      ],
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          },
-        },
-        {
-          text: 'Ok',
-          handler: (data: {
-            prestazione: number;
-            note: string;
-            data: string | number | Date;
-          }) => {
-            console.log('Confirm Ok', data);
-            pr.prestazione = data.prestazione;
-            pr.note = data.note;
-            pr.unity = ' Kg ';
-            pr.date = new Date(data.data).getTime();
-            console.log('edited list ', this.prList);
-            if (!this.prList.includes(pr)) {
-              this.prList = [...this.prList, pr];
-            } else {
-              this.prList = [...this.prList];
-            }
-            this.$prList.set(this.prList);
-            this.editedPrList.emit(this.prList);
-          },
-        },
-      ],
-    });
+  isModalOpen = false;
+  modalTitle = '';
+  modalPr = new PrModel();
+  modalMinuti = 0;
+  modalSecondi = 0;
+  modalData = '';
+  
+  openModal(pr: PrModel, title: string) {
+    this.modalTitle = title;
+    this.modalPr = Object.assign(new PrModel(), pr); // Copia per non modificare direttamente l'oggetto in lista
+    this.modalData = new Date(this.modalPr.date).toISOString().split('T')[0];
+    
+    if (this.unity.includes('sec')) {
+      this.modalMinuti = Math.floor(Number(this.modalPr.prestazione) / 60) || 0;
+      this.modalSecondi = Number(this.modalPr.prestazione) % 60 || 0;
+    }
+    this.isModalOpen = true;
+    this.cdr.detectChanges();
   }
 
-  makeAlert4sec(pr: PrModel, title: string) {
-    console.log('make alert for sec', pr);
-    return this.alertCtrl.create({
-      header: title,
-      inputs: [
-        {
-          name: 'minuti',
-          placeholder: 'minuti',
-          type: 'number',
-          value: Math.floor(Number(pr.prestazione) / 60),
-        },
-        {
-          name: 'secondi',
-          type: 'number',
-          placeholder: 'secondi',
-          value: Number(pr.prestazione) % 60,
-        },
-        {
-          placeholder: 'data',
-          name: 'data',
-          type: 'date',
-          value: new Date(pr.date).toISOString().split('T')[0],
-        },
-        {
-          name: 'note',
-          type: 'text',
-          value: pr.note,
-        },
-      ],
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          },
-        },
-        {
-          text: 'Ok',
-          handler: (data: {
-            minuti: number;
-            secondi: number;
-            note: string;
-            data: string | number | Date;
-          }) => {
-            console.log('Confirm Ok', data);
-            pr.prestazione = Number(data.minuti) * 60 + Number(data.secondi);
-            pr.note = data.note;
-            pr.unity = ' sec ';
-            pr.date = new Date(data.data).getTime();
-            console.log('edited list ', this.prList);
-            if (!this.prList.includes(pr)) {
-              this.prList = [...this.prList, pr];
-            } else {
-              this.prList = [...this.prList];
-            }
-            this.$prList.set(this.prList);
-            this.editedPrList.emit(this.prList);
-          },
-        },
-      ],
-    });
+  closeModal() {
+    this.isModalOpen = false;
+    this.cdr.detectChanges();
   }
 
-  makeAlert(pr: PrModel, title: string) {
-    console.log('unity', this.unity);
-    return this.unity.includes('Kg')
-      ? this.makeAlert4kg(pr, title)
-      : this.makeAlert4sec(pr, title);
-  }
-  async addPr() {
-    console.log('add pr for ', this.unity);
+  savePr() {
+    const isNew = !this.prList || !this.prList.some(p => p.id === this.modalPr.id);
 
+    if (this.unity.includes('sec')) {
+      this.modalPr.prestazione = Number(this.modalMinuti) * 60 + Number(this.modalSecondi);
+      this.modalPr.unity = ' sec ';
+    } else {
+      this.modalPr.prestazione = Number(this.modalPr.prestazione);
+      this.modalPr.unity = ' Kg ';
+    }
+    
+    this.modalPr.date = new Date(this.modalData).getTime();
+
+    // Check old max
+    const oldMaxPr = this.getMaxPr(this.prList, this.unity);
+    const oldMaxVal = oldMaxPr ? Number(oldMaxPr.prestazione) : null;
+
+    const index = this.prList.findIndex(p => p.id === this.modalPr.id);
+    if (index > -1) {
+      this.prList[index] = this.modalPr;
+      this.prList = [...this.prList];
+    } else {
+      this.prList = [...this.prList, this.modalPr];
+    }
+    
+    // Check new max
+    const newMaxPr = this.getMaxPr(this.prList, this.unity);
+    if (isNew && newMaxPr && newMaxPr.id === this.modalPr.id) {
+      if (oldMaxVal === null || (this.unity.includes('Kg') ? Number(this.modalPr.prestazione) > oldMaxVal : Number(this.modalPr.prestazione) < oldMaxVal)) {
+        this.triggerCelebration();
+      }
+    }
+
+    this.$prList.set(this.prList);
+    this.editedPrList.emit(this.prList);
+    this.closeModal();
+  }
+
+  getMaxPr(list: PrModel[], unity: string) {
+    if (!list || list.length === 0) return null;
+    if (unity.includes('Kg')) {
+       return [...list].sort((a,b)=>b.date - a.date).sort((a,b) => Number(b.prestazione) - Number(a.prestazione))[0];
+    } else {
+       return [...list].sort((a,b) => Number(a.prestazione) - Number(b.prestazione))[0];
+    }
+  }
+
+  triggerCelebration() {
+    const duration = 2500;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10000 };
+
+    const interval: any = setInterval(function() {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+    }, 250);
+
+    this.ToastController.create({
+      message: '🏆 Nuovo Record Personale! 🏆',
+      duration: 3000,
+      position: 'top',
+      color: 'warning'
+    }).then(t => t.present());
+  }
+
+  addPr() {
     const pr = new PrModel();
-    let alert = await this.makeAlert(pr, 'nuovo pr');
-    await alert.present();
-    const result = await alert.onDidDismiss();
+    this.openModal(pr, 'Nuovo PR');
   }
 
-
-  async editPr(pr: PrModel) {
-    console.log('edit pr', pr);
-    const alert = await this.makeAlert(pr, 'modifica pr');
-    await alert.present();
-    const result = await alert.onDidDismiss();
-    console.log(result);
+  editPr(pr: PrModel) {
+    this.openModal(pr, 'Modifica PR');
   }
 
   showDate(arg0: number) {
     return new Date(arg0).toLocaleDateString();
   }
 
-
-  constructor(private alertCtrl: AlertController) {}
+  constructor(private cdr: ChangeDetectorRef, private ToastController: ToastController) {}
+  
   ngOnChanges(changes: SimpleChanges): void {
     this.$prList.set(this.prList);
   }
@@ -244,3 +206,4 @@ filter: any = undefined;
     this.$prList.set(this.prList);
   }
 }
+

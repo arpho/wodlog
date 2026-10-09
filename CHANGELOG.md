@@ -4,6 +4,10 @@ Tutte le novità e gli aggiornamenti del progetto WodLog.
 
 ## Settembre 2026
 
+### PR UI & Celebration Update
+- **UX (Modali PR)**: Sostituiti i vecchi `alert` nativi con nuovi `<ion-modal>` integrati e intelligenti, che si adattano dinamicamente all'unità di misura (Kg o sec) per l'aggiunta e modifica dei massimali.
+- **Features (Celebrazione Record)**: Aggiunta un'animazione di fuochi d'artificio a schermo intero (tramite `canvas-confetti`) e un popup di notifica 🏆 quando l'utente registra un nuovo Personal Record (PR) assoluto.
+
 ### PR List Fix & Signals Migration
 - **Features (Architettura Reattiva)**: Refactoring profondo della pagina della lista dei Massimali (PR), che ora sfrutta nativamente i Signal di Angular (v17+) per una change detection istantanea e pulita, in sostituzione al vecchio approccio ibrido con ChangeDetectorRef.
 - **Bug Fixes (Risoluzione Crash)**: Risolto un bug critico che bloccava il caricamento della lista dei massimali all'avvio, in particolare per quegli esercizi che non avevano ancora alcuno storico di risultati (PR).
