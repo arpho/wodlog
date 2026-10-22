@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title class="ion-text-center" size="large" >editActivity</ion-title>
-  
+    <ion-title class="ion-text-center" size="large">editActivity</ion-title>
+
     <ion-buttons slot="end">
       <app-user-menu></app-user-menu>
     </ion-buttons>
@@ -14,5 +14,116 @@
       <ion-title size="large">editActivity</ion-title>
     </ion-toolbar>
   </ion-header>
-  <app-activity-form [activity]="activity()" (submitActivity)="updateActivity($event)" (editdActivity)="changedActivity($event)"></app-activity-form>
+
+  <div class="percentage-trigger-bar">
+    <ion-button
+      id="open-percentage-modal-btn"
+      shape="round"
+      color="primary"
+      (click)="openPercentageModal()"
+    >
+      <ion-icon slot="start" name="calculator-outline"></ion-icon>
+      Calcola % PR
+    </ion-button>
+  </div>
+
+  <app-activity-form
+    [activity]="activity()"
+    (submitActivity)="updateActivity($event)"
+    (editdActivity)="changedActivity($event)"
+  ></app-activity-form>
+
+  <ion-modal [isOpen]="isPercentageModalOpen()" (didDismiss)="closePercentageModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Calcola % PR</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closePercentageModal()">Chiudi</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="modal-calculator-container">
+          @if (activity().descrizione) {
+            <h2 class="activity-title">{{ activity().descrizione }}</h2>
+          }
+
+          <ion-segment
+            [value]="prSource()"
+            (ionChange)="onPrSourceChange($event)"
+            mode="ios"
+            class="pr-source-segment"
+          >
+            <ion-segment-button value="max">
+              <ion-label>🏆 Miglior PR</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="last">
+              <ion-label>⏱️ Ultimo PR</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          @if (basePrValue() !== null) {
+            <div class="glass-panel reference-card">
+              <span class="reference-label">
+                Valore di riferimento (100% — {{ prSource() === 'max' ? 'Miglior PR' : 'Ultimo PR' }})
+              </span>
+              <strong class="reference-value">
+                {{ basePrValue() | prestazione: activity().unity }}
+              </strong>
+              @if (selectedPr()?.getDate()) {
+                <span class="reference-date">Registrato il {{ selectedPr()?.getDate() }}</span>
+              }
+            </div>
+
+            <div class="glass-panel controls-card">
+              <ion-item lines="inset">
+                <ion-input
+                  id="percentage-input"
+                  label="Percentuale (%)"
+                  labelPlacement="stacked"
+                  type="number"
+                  min="1"
+                  max="200"
+                  [value]="percentage()"
+                  (ionInput)="onPercentageChange($event)"
+                ></ion-input>
+              </ion-item>
+
+              <ion-item lines="none">
+                <ion-range
+                  id="percentage-slider"
+                  min="1"
+                  max="150"
+                  step="1"
+                  [pin]="true"
+                  [value]="percentage()"
+                  (ionInput)="onPercentageChange($event)"
+                  aria-label="Seleziona percentuale PR"
+                >
+                  <span slot="start">1%</span>
+                  <span slot="end">150%</span>
+                </ion-range>
+              </ion-item>
+            </div>
+
+            <div class="glass-panel result-card">
+              <span class="result-subtitle">
+                {{ percentage() }}% del {{ prSource() === 'max' ? 'Miglior PR' : 'Ultimo PR' }}
+              </span>
+              <div class="result-value" id="calculated-pr-result">
+                {{ calculatedPrValue() | prestazione: activity().unity }}
+              </div>
+            </div>
+          } @else {
+            <div class="glass-panel empty-pr-state">
+              <p>Nessun PR registrato per questa attività.</p>
+            </div>
+          }
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>
+
