@@ -1,6 +1,6 @@
 import { UserMenuComponent } from '../../../../components/userMenu/user-menu.component';
 import { alert } from 'ionicons/icons';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -40,7 +40,7 @@ import { UserModel } from 'src/app/models/userModel';
     ResultHandlerComponent,
   ],
 })
-export class EditWodPage implements OnInit {
+export class EditWodPage implements OnInit, OnDestroy {
   title = signal('Editing wod');
   setResult = true
   async deleteWod(arg0: string) {
@@ -125,10 +125,15 @@ export class EditWodPage implements OnInit {
     this.loggedUser = await this.users.getLoggedUser();
     this.subscriptions.add(
       this.route.queryParams.subscribe(async (params) => {
+        if (!params['wodKey']) return;
         this.loggedUser = await this.users.getLoggedUser();
         this.Wod = await this.wods.getWodByKey(params['wodKey']);
         this.title.set(`Editing ${this.Wod.title}`);
       })
     );
+  }
+
+  ngOnDestroy() {
+    this.subscriptions.unsubscribe();
   }
 }

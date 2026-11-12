@@ -122,85 +122,70 @@ return this.Result()? this.Result().result:"no result";
     if (ratio <= 0.9) return 'warning';
     return 'danger';
   }
+  private askedForWodKey: string | null = null;
+
   async ngOnChanges(changes: SimpleChanges) {
     console.log("changes", changes);
-    if (!this.userKey || !this.wodKey) return;
-    const result = await this.service.getResult(this.userKey, this.wodKey);
-
-    if (this.userKey && this.wodKey&& this.ask4newResult && result.length == 0)
-       {
-
-        const alert = await this.alertCtrl.create({
-          header: 'Nuovo risultato',
-          message: 'Vuoi aggiungere un nuovo risultato?',
-          buttons: [
-            {
-              text: 'No',
-              role: 'cancel',
-              cssClass: 'secondary',
-              handler: () => {
-                console.log('Confirm Cancel');
-              },
-            },
-            {
-              text: 'Si',
-              handler: () => {
-                console.log('Confirm Ok');
-                this.setResult();
-              },
-            },
-          ],
-        });
-        await alert.present();
-      }
-      else {
-        this.Result.set(result[0]);
-      }
+    await this.checkResult();
   }
 
   async ngOnInit() {
-const queryParamGetter = new Promise((resolve, reject) => {
-  this.activatedRoute.queryParams.subscribe((params: Params) => {
-    resolve(params);
-  });
-})
-
-
-    const user = await this.users.getLoggedUser();
-    this.userKey = user.key;
-     const result = await this.service.getResult(this.userKey, this.wodKey);
-    this.Result.set(result[0]);
-    if (this.userKey && this.wodKey&& this.ask4newResult &&result.length==0){
-console.log("userKey", this.userKey);
-console.log("wodKey", this.wodKey);
-console.log("ask4newResult", this.ask4newResult);
-console.log("result", result.length);
-        const alert = await this.alertCtrl.create({
-          header: 'Nuovo risultato',
-          message: 'Vuoi aggiungere un nuovo risultato?',
-          buttons: [
-            {
-              text: 'No',
-              role: 'cancel',
-              cssClass: 'secondary',
-              handler: () => {
-                console.log('Confirm Cancel');
-              },
-            },
-            {
-              text: 'Si',
-              handler: () => {
-                console.log('Confirm Ok');
-                this.setResult();
-              },
-            },
-          ],
-        });
-        await alert.present();
-      } else {
-        this.Result.set(result[0]);
+    if (!this.userKey) {
+      const user = await this.users.getLoggedUser();
+      if (user?.key) {
+        this.userKey = user.key;
       }
+    }
+    await this.checkResult();
+  }
+
+  private async checkResult() {
+    if (!this.userKey || !this.wodKey) return;
+    const currentWodKey = this.wodKey;
+    const result = await this.service.getResult(this.userKey, currentWodKey);
     this.Result.set(result[0]);
+
+    if (
+      this.userKey &&
+      currentWodKey &&
+      this.ask4newResult &&
+      result.length === 0 &&
+      this.askedForWodKey !== currentWodKey
+    ) {
+      this.askedForWodKey = currentWodKey;
+      this.ask4newResult = false;
+
+      const alert = await this.alertCtrl.create({
+        header: 'Nuovo risultato',
+        message: 'Vuoi aggiungere un nuovo risultato?',
+        buttons: [
+          {
+            text: 'No',
+            role: 'cancel',
+            cssClass: 'secondary',
+            handler: () => {
+              console.log('Confirm Cancel');
+              alert.dismiss(null, 'cancel');
+              return false;
+            },
+          },
+          {
+            text: 'Si',
+            role: 'confirm',
+            handler: () => {
+              console.log('Confirm Ok');
+              alert.dismiss(null, 'confirm');
+              return false;
+            },
+          },
+        ],
+      });
+      await alert.present();
+      const { role } = await alert.onDidDismiss();
+      if (role === 'confirm') {
+        this.setResult();
+      }
+    }
   }
   async setResult() {
     const modal = await this.modalCtrl.create({
