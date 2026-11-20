@@ -45,8 +45,7 @@ this.prList = this.prList?.map((pr)=>{
     return [...this.prList].sort((a,b) => Number(a.prestazione) - Number(b.prestazione))[0];
   }
   getMaxPr(){
-
-return this.unity==" sec " ? this.getMax4Sec() : this.getMax4Kg();
+    return this.unity?.includes("sec") ? this.getMax4Sec() : this.getMax4Kg();
   }
   getLastPr(){
     if (!this.prList || this.prList.length === 0) return null;

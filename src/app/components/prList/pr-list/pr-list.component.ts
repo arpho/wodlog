@@ -88,15 +88,22 @@ export class PrListComponent implements OnInit, OnChanges {
   filter: any = undefined;
 
   isModalOpen = false;
+  isEditingModal = false;
+  editingIndex = -1;
   modalTitle = '';
   modalPr = new PrModel();
   modalMinuti = 0;
   modalSecondi = 0;
   modalData = '';
   
-  openModal(pr: PrModel, title: string) {
+  openModal(pr: PrModel, title: string, isEditing = false, index = -1) {
     this.modalTitle = title;
+    this.isEditingModal = isEditing;
+    this.editingIndex = index;
     this.modalPr = Object.assign(new PrModel(), pr); // Copia per non modificare direttamente l'oggetto in lista
+    if (!isEditing && !this.modalPr.id) {
+      this.modalPr.id = Date.now();
+    }
     this.modalData = new Date(this.modalPr.date).toISOString().split('T')[0];
     
     if (this.unity.includes('sec')) {
@@ -113,9 +120,8 @@ export class PrListComponent implements OnInit, OnChanges {
   }
 
   savePr() {
-    const isNew = !this.prList || !this.prList.some(p => p.id === this.modalPr.id);
-
-    if (this.unity.includes('sec')) {
+    const isSec = this.unity.includes('sec');
+    if (isSec) {
       this.modalPr.prestazione = Number(this.modalMinuti) * 60 + Number(this.modalSecondi);
       this.modalPr.unity = ' sec ';
     } else {
@@ -125,24 +131,35 @@ export class PrListComponent implements OnInit, OnChanges {
     
     this.modalPr.date = new Date(this.modalData).getTime();
 
-    // Check old max
-    const oldMaxPr = this.getMaxPr(this.prList, this.unity);
-    const oldMaxVal = oldMaxPr ? Number(oldMaxPr.prestazione) : null;
+    // Check old max (excluding the item being edited if editing)
+    const currentList = this.prList || [];
+    const comparisonList = this.isEditingModal && this.editingIndex > -1
+      ? currentList.filter((_, idx) => idx !== this.editingIndex)
+      : currentList;
+    const oldMaxPr = this.getMaxPr(comparisonList, this.unity);
+    const oldMaxVal = oldMaxPr && oldMaxPr.prestazione !== undefined && oldMaxPr.prestazione !== null
+      ? Number(oldMaxPr.prestazione)
+      : null;
 
-    const index = this.prList.findIndex(p => p.id === this.modalPr.id);
-    if (index > -1) {
-      this.prList[index] = this.modalPr;
+    if (this.isEditingModal && this.editingIndex > -1) {
+      this.prList[this.editingIndex] = this.modalPr;
       this.prList = [...this.prList];
     } else {
-      this.prList = [...this.prList, this.modalPr];
+      if (!this.modalPr.id) {
+        this.modalPr.id = Date.now();
+      }
+      this.prList = [...currentList, this.modalPr];
     }
     
-    // Check new max
-    const newMaxPr = this.getMaxPr(this.prList, this.unity);
-    if (isNew && newMaxPr && newMaxPr.id === this.modalPr.id) {
-      if (oldMaxVal === null || (this.unity.includes('Kg') ? Number(this.modalPr.prestazione) > oldMaxVal : Number(this.modalPr.prestazione) < oldMaxVal)) {
-        this.triggerCelebration();
-      }
+    const newVal = Number(this.modalPr.prestazione);
+    const isNewRecord = newVal > 0 && (
+      oldMaxVal === null ||
+      Number.isNaN(oldMaxVal) ||
+      (isSec ? newVal < oldMaxVal : newVal > oldMaxVal)
+    );
+
+    if (isNewRecord) {
+      this.triggerCelebration();
     }
 
     this.$prList.set(this.prList);
@@ -162,7 +179,7 @@ export class PrListComponent implements OnInit, OnChanges {
   triggerCelebration() {
     const duration = 2500;
     const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10000 };
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10002 };
 
     const interval: any = setInterval(function() {
       const timeLeft = animationEnd - Date.now();
@@ -175,6 +192,8 @@ export class PrListComponent implements OnInit, OnChanges {
       confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
     }, 250);
 
+    this.showTrophyOverlay();
+
     this.ToastController.create({
       message: '🏆 Nuovo Record Personale! 🏆',
       duration: 3000,
@@ -183,13 +202,66 @@ export class PrListComponent implements OnInit, OnChanges {
     }).then(t => t.present());
   }
 
+  showTrophyOverlay() {
+    const existing = document.querySelector('.pr-trophy-overlay');
+    if (existing) {
+      existing.remove();
+    }
+
+    const overlay = document.createElement('div');
+    overlay.className = 'pr-trophy-overlay';
+    overlay.innerHTML = `
+      <div class="pr-trophy-card">
+        <div class="pr-trophy-glow"></div>
+        <div class="pr-trophy-icon-wrap">
+          <svg class="pr-trophy-svg" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="trophyGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFF3A1" />
+                <stop offset="35%" stop-color="#FFD700" />
+                <stop offset="75%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#B45309" />
+              </linearGradient>
+              <linearGradient id="trophyBase" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#4B5563" />
+                <stop offset="100%" stop-color="#1F2937" />
+              </linearGradient>
+            </defs>
+            <path d="M32 28 H16 C12 28 10 32 10 38 C10 52 20 62 34 64 L36 56 C25 54 18 47 18 38 C18 36 19 35 21 35 H32 Z" fill="url(#trophyGold)"/>
+            <path d="M96 28 H112 C116 28 118 32 118 38 C118 52 108 62 94 64 L92 56 C103 54 110 47 110 38 C110 36 109 35 107 35 H96 Z" fill="url(#trophyGold)"/>
+            <path d="M30 18 H98 V46 C98 66 83 80 64 80 C45 80 30 66 30 46 Z" fill="url(#trophyGold)"/>
+            <path d="M40 24 H48 V46 C48 56 52 65 58 71 C46 67 40 57 40 45 Z" fill="rgba(255,255,255,0.45)"/>
+            <polygon points="64,32 68,42 79,42 70,48 73,58 64,52 55,58 58,48 49,42 60,42" fill="#FFFBEB"/>
+            <rect x="57" y="78" width="14" height="18" rx="3" fill="url(#trophyGold)"/>
+            <rect x="46" y="94" width="36" height="8" rx="4" fill="url(#trophyGold)"/>
+            <path d="M38 102 H90 L94 116 H34 Z" fill="url(#trophyBase)"/>
+            <rect x="48" y="106" width="32" height="6" rx="2" fill="url(#trophyGold)"/>
+          </svg>
+        </div>
+        <div class="pr-trophy-title">NUOVO RECORD!</div>
+        <div class="pr-trophy-subtitle">Nuovo Personal Record registrato</div>
+      </div>
+    `;
+
+    const removeOverlay = () => {
+      overlay.classList.add('pr-trophy-fade-out');
+      setTimeout(() => overlay.remove(), 350);
+    };
+
+    overlay.addEventListener('click', removeOverlay);
+    document.body.appendChild(overlay);
+    setTimeout(removeOverlay, 2700);
+  }
+
   addPr() {
     const pr = new PrModel();
-    this.openModal(pr, 'Nuovo PR');
+    pr.id = Date.now();
+    this.openModal(pr, 'Nuovo PR', false, -1);
   }
 
   editPr(pr: PrModel) {
-    this.openModal(pr, 'Modifica PR');
+    const idx = (this.prList || []).indexOf(pr);
+    this.openModal(pr, 'Modifica PR', true, idx);
   }
 
   showDate(arg0: number) {
