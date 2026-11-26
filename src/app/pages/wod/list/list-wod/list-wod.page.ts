@@ -1,5 +1,5 @@
 import { UserMenuComponent } from '../../../../components/userMenu/user-menu.component';
-import { Component, OnInit, signal, computed, ViewChildren, QueryList } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent,
@@ -60,8 +60,9 @@ import { UserModel } from 'src/app/models/userModel';
     IonChip
 ],
 })
-export class ListWodPage implements OnInit {
+export class ListWodPage implements OnInit, OnDestroy {
   user!: UserModel;
+  private unsubscribeWods?: () => void;
 
   sorter = (a: WodModel, b: WodModel) => {
     return b.date -  a.date; //a.date - b.date;
@@ -70,12 +71,6 @@ title="";
   createWod() {
     console.log('create wod');
     this.router.navigateByUrl(`/create-wod`);
-  }
-  fetchResult4wod(_t26: any) {
-    console.log('fetching result for ',_t26);
-
-
-    return 'result ?';
   }
   showDate(wod: WodModel) {
     return new Date(wod.date).toLocaleDateString();
@@ -195,6 +190,12 @@ title="";
       console.log('wods', this.wods());
       console.log("sorted wods", this.wods().sort(this.sorter));
     };
-    this.service.fetchWodsRealtime(callback);
+    this.unsubscribeWods = this.service.fetchWodsRealtime(callback);
+  }
+
+  ngOnDestroy() {
+    if (this.unsubscribeWods) {
+      this.unsubscribeWods();
+    }
   }
 }

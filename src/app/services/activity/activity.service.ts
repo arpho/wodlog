@@ -39,18 +39,17 @@ return set(ref(this.db,`activities/${userKey}/${activity.key}`),activity.seriali
   }
 
   realtimeFetchAllActivities(userKey:string, callback:(data:{data:ActivityModel[],total:number})=>void){
-const activitiesRef = ref(this.db,`activities/${userKey}`)
-onValue(activitiesRef, (snapshot) => {
-  if(snapshot.exists()){
-    const data = snapshot.val();
-    const activities:ActivityModel[] = [];
-    Object.entries(data).forEach(([key, value]) => {
-    if(value)
-      activities.push(new ActivityModel(value).setKey(key))
-    })
-    callback({data:activities,total:activities.length})
-  }
-})
-
+    const activitiesRef = ref(this.db,`activities/${userKey}`);
+    return onValue(activitiesRef, (snapshot) => {
+      if(snapshot.exists()){
+        const data = snapshot.val();
+        const activities:ActivityModel[] = [];
+        Object.entries(data).forEach(([key, value]) => {
+          if(value)
+            activities.push(new ActivityModel(value).setKey(key));
+        });
+        callback({data:activities,total:activities.length});
+      }
+    });
   }
 }

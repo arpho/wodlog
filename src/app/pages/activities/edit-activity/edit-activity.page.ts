@@ -148,13 +148,12 @@ this.router.navigateByUrl('/pr-list')
 subscriptions= new Subscription()
 activity= signal(new ActivityModel())
   constructor(
-    private route:ActivatedRoute,
-    private router:Router,
-    private users:UsersService,
-    private activities:ActivityService,
-    private service:ActivityService,
-    private alertCtrl:AlertController,
-    private toater:ToastController
+    private route: ActivatedRoute,
+    private router: Router,
+    private users: UsersService,
+    private service: ActivityService,
+    private alertCtrl: AlertController,
+    private toater: ToastController
   ) {
     addIcons({ calculatorOutline, closeOutline, trophyOutline, timeOutline });
   }
@@ -191,11 +190,10 @@ this.subscriptions.unsubscribe()
 
   ngOnInit() {
     this.subscriptions.add(this.route.queryParams.subscribe(async params=>{
-      console.log("params", params);
-      const loggedUser = await this.users.getLoggedUser()
-      const activity = await this.activities.getActivityByKey(params["activityKey"],loggedUser.key)
-      console.log("activity", activity);
-      this.activity.set(activity instanceof ActivityModel ? activity : new ActivityModel(activity))
+      if (!params["activityKey"]) return;
+      const loggedUser = await this.users.getLoggedUser();
+      const activity = await this.service.getActivityByKey(params["activityKey"], loggedUser.key);
+      this.activity.set(activity instanceof ActivityModel ? activity : new ActivityModel(activity));
       })
     )
   }

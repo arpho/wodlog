@@ -15,44 +15,61 @@ import { Database } from '@angular/fire/database';
   providedIn: 'root',
 })
 export class ResultsService {
-  updateResult(result: ResultsModel) {
-const refResults = ref(this.db, `${this.url}/${result.key}`);
-return update(refResults, result.serialize());
-  }
   url = 'results';
+  private userResultsCache = new Map<string, Promise<ResultsModel[]>>();
+
   constructor(private db: Database) {}
+
+  updateResult(result: ResultsModel) {
+    this.userResultsCache.delete(result.userKey);
+    const refResults = ref(this.db, `${this.url}/${result.key}`);
+    return update(refResults, result.serialize());
+  }
+
   setResult(userKey: string, wodKey: string, prestazione: ResultsModel) {
+    this.userResultsCache.delete(userKey);
     const refResults = ref(this.db, this.url);
-    console.log('setting result', prestazione);
     const newResultRef = push(refResults, prestazione.serialize());
     prestazione.key = newResultRef.key as string;
     return update(newResultRef, prestazione.serialize());
   }
 
-  getResult(userKey: string, wodKey: string): Promise<ResultsModel[]> {
-    return new Promise((resolve, reject) => {
+  private getAllResultsForUser(userKey: string): Promise<ResultsModel[]> {
+    const cached = this.userResultsCache.get(userKey);
+    if (cached) return cached;
+
+    const promise = new Promise<ResultsModel[]>((resolve, reject) => {
       const resultsRef = ref(this.db, this.url);
       const userResultsQuery = query(
         resultsRef,
         orderByChild('userKey'),
         equalTo(userKey)
       );
-      get(userResultsQuery).then((snapshot) => {
-        const out: ResultsModel[] = [];
-        if (snapshot.exists()) {
-          snapshot.forEach((childSnapshot) => {
-            if (childSnapshot.val().wodKey == wodKey) {
+      get(userResultsQuery)
+        .then((snapshot) => {
+          const out: ResultsModel[] = [];
+          if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
               const res = new ResultsModel(childSnapshot.val()).setKey(
                 childSnapshot.key
               );
               out.push(res);
-            }
-          });
-        }
-        resolve(out);
-      }).catch((error) => {
-        reject(error);
-      });
+            });
+          }
+          resolve(out);
+        })
+        .catch((error) => {
+          this.userResultsCache.delete(userKey);
+          reject(error);
+        });
     });
+
+    this.userResultsCache.set(userKey, promise);
+    return promise;
+  }
+
+  async getResult(userKey: string, wodKey: string): Promise<ResultsModel[]> {
+    const allResults = await this.getAllResultsForUser(userKey);
+    return allResults.filter((r) => r.wodKey == wodKey);
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Auth, getAuth } from '@angular/fire/auth';
+import { Auth, signOut } from '@angular/fire/auth';
 import { AuthService } from '../auth/auth.service';
 import { get, ref, set, onValue, remove } from '@angular/fire/database';
 import { Database as FireDatabase } from '@angular/fire/database';
@@ -11,6 +11,8 @@ import { Functions, httpsCallable } from '@angular/fire/functions';
   providedIn: 'root'
 })
 export class UsersService {
+  private cachedUser: UserModel | null = null;
+  private pendingUserPromise: Promise<UserModel> | null = null;
 
   constructor(
     private auth: Auth,
@@ -32,22 +34,38 @@ export class UsersService {
 
   async getLoggedUser(): Promise<UserModel> {
     const user = await firstValueFrom(this.MyAuth.getUser().pipe(take(1)));
-    if (user) {
-      return this.getUserByUid(user.uid);
-    } else {
+    if (!user) {
+      this.cachedUser = null;
       throw new Error("No user is logged");
     }
+    if (this.cachedUser && this.cachedUser.key === user.uid) {
+      return this.cachedUser;
+    }
+    if (!this.pendingUserPromise) {
+      this.pendingUserPromise = this.getUserByUid(user.uid)
+        .then((u) => {
+          this.cachedUser = u;
+          return u;
+        })
+        .finally(() => {
+          this.pendingUserPromise = null;
+        });
+    }
+    return this.pendingUserPromise;
   }
 
   logout() {
-    const auth = getAuth();
-    console.log("auth", auth);
-    auth.signOut();
+    this.cachedUser = null;
+    this.pendingUserPromise = null;
+    signOut(this.auth);
   }
 
-  updateUser(user: UserModel): Promise<void> {
+  async updateUser(user: UserModel): Promise<void> {
     const userRef = ref(this.db, `userProfile/${user.key}`);
-    return set(userRef, user.serialize());
+    await set(userRef, user.serialize());
+    if (this.cachedUser && this.cachedUser.key === user.key) {
+      this.cachedUser = user;
+    }
   }
 
   async getUserByUid(uid: string): Promise<UserModel> {

@@ -1,5 +1,5 @@
 import { UserMenuComponent } from '../../components/userMenu/user-menu.component';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { 
@@ -63,11 +63,12 @@ import { PrestazionePipe } from 'src/app/pipes/prestazione/prestazione.pipe';
     PrestazionePipe
   ]
 })
-export class ProfilePage implements OnInit {
+export class ProfilePage implements OnInit, OnDestroy {
   private usersService = inject(UsersService);
   private activityService = inject(ActivityService);
   private storage = inject(Storage);
   private toastCtrl = inject(ToastController);
+  private unsubscribeActivities?: () => void;
 
   user = signal<UserModel>(new UserModel());
   
@@ -99,12 +100,18 @@ export class ProfilePage implements OnInit {
       if (loggedUser) {
         this.user.set(loggedUser);
         this.loadSignals(loggedUser);
-        this.activityService.realtimeFetchAllActivities(loggedUser.key, (res) => {
+        this.unsubscribeActivities = this.activityService.realtimeFetchAllActivities(loggedUser.key, (res) => {
           this.availablePrs.set(res.data);
         });
       }
     } catch (error) {
       console.error('Errore nel caricamento del profilo:', error);
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.unsubscribeActivities) {
+      this.unsubscribeActivities();
     }
   }
 
@@ -159,32 +166,8 @@ export class ProfilePage implements OnInit {
     }
   }
 
-  getFeaturedPrValue(prKey: string): string {
-    const activity = this.availablePrs().find(a => a.key === prKey);
-    if (!activity) return '-';
-    const maxPr = activity.getMaxPr();
-    if (!maxPr) return 'Nessun record';
-    return this.formatPrValue(maxPr, activity.unity);
-  }
-
-  getFeaturedPrName(prKey: string): string {
-    const activity = this.availablePrs().find(a => a.key === prKey);
-    return activity ? activity.descrizione : '';
-  }
-
   getFeaturedActivity(prKey: string): ActivityModel | undefined {
     return this.availablePrs().find(a => a.key === prKey);
-  }
-
-  formatPrValue(pr: any, unity: string): string {
-    if (!pr) return '-';
-    const val = Number(pr.prestazione);
-    if (unity.trim() === 'sec') {
-      const minutes = Math.floor(val / 60);
-      const seconds = val % 60;
-      return `${minutes} min ${seconds} sec`;
-    }
-    return `${val} Kg`;
   }
 
   private loadSignals(user: UserModel) {

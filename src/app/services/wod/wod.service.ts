@@ -42,10 +42,8 @@ return wod;
     return wod.key;
   }
   fetchWodsRealtime(callback: (data:{wods: WodModel[],total:number}) => void) {
-    console.log("**fetching all wods");
     const wodRef = ref(this.db, this.url);
-    onValue(wodRef, (snapshot) => {
-      console.log("snapshot", snapshot.val());
+    return onValue(wodRef, (snapshot) => {
       if (snapshot.exists()) {
         const data = snapshot.val();
         const wods: WodModel[] = [];
@@ -54,20 +52,13 @@ return wod;
             wods.push(new WodModel(value).setKey(key));
           }
         });
-
         callback({ wods: wods, total: wods.length });
-      }
-      else {
-        console.log("no wods found");
+      } else {
         callback({ wods: [], total: 0 });
       }
-    },
-  (error)=>{
-    console.log("error",error)
-
-  })
-
-
+    }, (error) => {
+      console.error("error", error);
+    });
   }
 
   async rateWod(wodKey: string, userKey: string, rating: number) {
