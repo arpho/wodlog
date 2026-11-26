@@ -1,6 +1,5 @@
 import { Component, OnInit, ApplicationRef } from '@angular/core';
-import { getAuth } from '@angular/fire/auth';
-import { AngularFireAuth } from '@angular/fire/compat/auth';
+import { Auth } from '@angular/fire/auth';
 import { Router, NavigationEnd } from '@angular/router';
 import { IonApp, IonRouterOutlet, ToastController } from '@ionic/angular/standalone';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
@@ -19,7 +18,7 @@ export class AppComponent implements OnInit {
   private dbUnsubscribe: (() => void) | null = null;
 
   constructor(
-    private _auth: AngularFireAuth,
+    private _auth: Auth,
     private router: Router,
     private swUpdate: SwUpdate,
     private toastCtrl: ToastController,

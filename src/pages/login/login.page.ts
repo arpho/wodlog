@@ -1,11 +1,10 @@
-import { ChangeDetectorRef, Component, OnInit, Optional } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonContent, IonHeader, IonTitle, IonToolbar, IonItem, IonLabel, IonInput, IonButton } from '@ionic/angular/standalone';
-import { AngularFireAuth } from '@angular/fire/compat/auth';
-import { Auth, authState, signInAnonymously, signOut, User, GoogleAuthProvider, signInWithPopup } from '@angular/fire/auth';
 import { Router, RouterModule } from '@angular/router';
-import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
+import { AuthService } from 'src/app/services/auth/auth.service';
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
@@ -20,7 +19,6 @@ import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
     IonHeader,
     IonTitle,
     IonToolbar,
-    IonLabel,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -28,56 +26,40 @@ import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
   ]
 })
 export class LoginPage implements OnInit {
-loginForm: FormGroup
-email="";
-password="";
-  error: boolean= false;
+  loginForm: FormGroup;
+  email = "";
+  password = "";
+  error: boolean = false;
   errorMessage: any;
+
   constructor(
     private cdr: ChangeDetectorRef,
     private fb: FormBuilder,
     private router: Router,
-    private afAuth: AngularFireAuth,
-    @Optional() private auth: Auth
+    private authService: AuthService
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8)]]
-    }); }
-
-  ngOnInit() {
-console.log("init login page")
+    });
   }
-  login() {
-    if (this.loginForm.valid) {
-    console.log( this.email,this.password);
-      console.log('Login form submitted:', this.loginForm.value);
 
-    this.afAuth
-      .signInWithEmailAndPassword(this.email, this.password)
+  ngOnInit() {}
+
+  login() {
+    if (!this.loginForm.valid) return;
+
+    this.authService
+      .login(this.email, this.password)
+      .then(() => {
+        this.error = false;
+        this.errorMessage = '';
+        this.router.navigate(['/home']);
+      })
       .catch((error) => {
-        console.log(error.message);
         this.error = true;
         this.errorMessage = error.message;
         this.cdr.detectChanges();
-      })
-      .then((data) => {
-        console.log("login successfull")
-        console.log(data);
-        this.router.navigate(['/home']);
-        if (data) {
-          this.error = false;
-          this.errorMessage = '';
-
-        } else {
-          console.log('login failed');
-        }
-        // window.location.reload();
       });
-
-    } else {
-      console.log('Login form is invalid');
-    }
   }
-
 }

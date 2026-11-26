@@ -1,12 +1,11 @@
-import { ChangeDetectorRef, Component, OnInit, Optional, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonContent, IonHeader, IonTitle, IonToolbar, IonItem, IonLabel, IonInput, IonButton, LoadingController } from '@ionic/angular/standalone';
-import { AngularFireAuth } from '@angular/fire/compat/auth';
-import { Auth } from '@angular/fire/auth';
 import { Router, RouterModule } from '@angular/router';
 import { Functions, httpsCallable } from '@angular/fire/functions';
 import { environment } from 'src/environments/environment';
+import { AuthService } from 'src/app/services/auth/auth.service';
 
 declare var grecaptcha: any;
 
@@ -44,8 +43,7 @@ export class RegisterPage implements OnInit {
     private cdr: ChangeDetectorRef,
     private fb: FormBuilder,
     private router: Router,
-    private afAuth: AngularFireAuth,
-    @Optional() private auth: Auth
+    private authService: AuthService
   ) {
     this.registerForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -53,9 +51,7 @@ export class RegisterPage implements OnInit {
     });
   }
 
-  ngOnInit() {
-    console.log("init register page");
-  }
+  ngOnInit() {}
 
   async register() {
     if (!this.registerForm.valid) return;
@@ -69,7 +65,6 @@ export class RegisterPage implements OnInit {
     let recaptchaToken = '';
 
     try {
-      // 1. Ottieni il token reCAPTCHA v3 se la chiave ed il SDK grecaptcha sono presenti
       const siteKey = (environment as any).recaptchaSiteKey;
       if (siteKey && typeof grecaptcha !== 'undefined') {
         recaptchaToken = await new Promise<string>((resolve) => {
@@ -81,7 +76,6 @@ export class RegisterPage implements OnInit {
         });
       }
 
-      // 2. Chiamata alla Cloud Function per la verifica anti-bot e la registrazione sicura
       const verifyFn = httpsCallable(this.functions, 'verifyRecaptchaAndRegister');
       await verifyFn({
         email: this.email,
@@ -89,11 +83,9 @@ export class RegisterPage implements OnInit {
         recaptchaToken: recaptchaToken
       });
 
-      // 3. Login dell'utente appena registrato
-      await this.afAuth.signInWithEmailAndPassword(this.email, this.password);
+      await this.authService.login(this.email, this.password);
 
       await loading.dismiss();
-      console.log("Registrazione ed autenticazione completate con successo!");
       this.error = false;
       this.errorMessage = '';
       this.router.navigate(['/home']);
