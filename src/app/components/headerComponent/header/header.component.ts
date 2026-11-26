@@ -7,10 +7,7 @@ import { IonButton, IonIcon } from "@ionic/angular/standalone";
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
-  imports:[
-    IonButton,
-    IonIcon
-  ],
+  imports: [],
   standalone: true,
 })
 export class HeaderComponent  implements OnInit {

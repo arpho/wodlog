@@ -57,7 +57,6 @@ import { UserMenuComponent } from 'src/app/components/userMenu/user-menu.compone
     IonCardSubtitle,
     IonCardContent,
     IonItem,
-    IonLabel,
     IonSelect,
     IonSelectOption,
     IonToggle,

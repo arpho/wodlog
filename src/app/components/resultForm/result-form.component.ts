@@ -7,7 +7,7 @@ import { CustomSliderComponent } from '../customSlider/custom-slider.component';
 @Component({
   selector: 'app-result-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonLabel, IonInput, IonTextarea, IonDatetime, IonDatetimeButton, IonModal, CustomSliderComponent],
+  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonLabel, IonInput, IonTextarea, CustomSliderComponent],
   templateUrl: './result-form.component.html',
   styleUrls: ['./result-form.component.scss']
 })

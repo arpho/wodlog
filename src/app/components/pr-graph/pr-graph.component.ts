@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ElementRef, ViewChild, AfterViewInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { PrModel } from 'src/app/models/Pr';
 import { Chart, registerables } from 'chart.js';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/standalone';
 
 Chart.register(...registerables);
 

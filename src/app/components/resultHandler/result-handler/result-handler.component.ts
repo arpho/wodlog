@@ -27,13 +27,11 @@ import { addIcons } from 'ionicons';
   selector: 'app-result-handler',
   templateUrl: './result-handler.component.html',
   styleUrls: ['./result-handler.component.scss'],
-  imports: [IonContent,
-    IonHeader,
-     IonTitle,
-     IonToolbar,
-      IonButton,
-      IonIcon,
-      CommonModule],
+  imports: [
+    IonButton,
+    IonIcon,
+    CommonModule
+  ],
   standalone: true,
 })
 export class ResultHandlerComponent implements OnInit, OnChanges {

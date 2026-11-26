@@ -55,19 +55,14 @@ import { UserMenuComponent } from 'src/app/components/userMenu/user-menu.compone
     IonRow,
     IonCol,
     IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardSubtitle,
     IonCardContent,
     IonSearchbar,
     IonBadge,
     IonItem,
-    IonList,
     IonSelect,
     IonSelectOption,
     IonIcon,
     IonSpinner,
-    IonButton,
     UserMenuComponent
   ]
 })
