@@ -33,7 +33,7 @@
         <ion-select-option value="dark">Scuro</ion-select-option>
       </ion-select>
     </ion-item>
-    <ion-item lines="none">
+    <ion-item lines="full">
       <ion-icon slot="start" name="brush-outline"></ion-icon>
       <ion-select
         label="Colore di accento"
@@ -49,6 +49,11 @@
         <ion-select-option value="rose">🌸 Rosa Antico</ion-select-option>
         <ion-select-option value="slate">🪨 Ardesia</ion-select-option>
       </ion-select>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon slot="start" name="information-circle-outline"></ion-icon>
+      <ion-label>Versione applicazione</ion-label>
+      <ion-note slot="end">v{{ appVersion }}</ion-note>
     </ion-item>
   </ion-list>
 </ion-content>

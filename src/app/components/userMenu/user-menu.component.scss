@@ -41,3 +41,12 @@ ion-popover {
     object-fit: cover;
   }
 }
+
+.menu-version {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+  padding: 8px 12px 6px;
+  border-top: 1px solid rgba(var(--ion-text-color-rgb, 128, 128, 128), 0.12);
+  margin-top: 4px;
+}

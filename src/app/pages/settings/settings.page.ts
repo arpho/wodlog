@@ -13,11 +13,14 @@ import {
   IonItem,
   IonSelect,
   IonSelectOption,
-  IonIcon
+  IonIcon,
+  IonLabel,
+  IonNote
 } from '@ionic/angular/standalone';
 import { ThemeService, ThemeMode, ColorTheme } from 'src/app/services/theme/theme.service';
 import { addIcons } from 'ionicons';
-import { colorPaletteOutline, brushOutline } from 'ionicons/icons';
+import { colorPaletteOutline, brushOutline, informationCircleOutline } from 'ionicons/icons';
+import packageInfo from '../../../../package.json';
 
 @Component({
   selector: 'app-settings',
@@ -37,15 +40,18 @@ import { colorPaletteOutline, brushOutline } from 'ionicons/icons';
     IonSelect,
     IonSelectOption,
     IonIcon,
+    IonLabel,
+    IonNote,
     CommonModule,
     FormsModule
   ]
 })
 export class SettingsPage {
   private themeService = inject(ThemeService);
+  readonly appVersion = packageInfo.version;
 
   constructor() {
-    addIcons({ colorPaletteOutline, brushOutline });
+    addIcons({ colorPaletteOutline, brushOutline, informationCircleOutline });
   }
 
   get currentTheme(): ThemeMode {

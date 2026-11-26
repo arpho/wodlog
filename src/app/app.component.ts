@@ -7,6 +7,7 @@ import { filter } from 'rxjs';
 import { ThemeService } from './services/theme/theme.service';
 import { getDatabase, ref, onValue } from '@angular/fire/database';
 import { NotificationService } from './services/notification/notification.service';
+import packageInfo from '../../package.json';
 
 @Component({
   selector: 'app-root',
@@ -122,9 +123,10 @@ export class AppComponent implements OnInit {
 
       this.swUpdate.versionUpdates
         .pipe(filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'))
-        .subscribe(async () => {
+        .subscribe(async (evt) => {
+          const latestVersion = (evt.latestVersion?.appData as { version?: string } | undefined)?.version || packageInfo.version;
           const toast = await this.toastCtrl.create({
-            message: 'Nuova versione dell\'app disponibile!',
+            message: `Nuova versione dell'app disponibile (v${latestVersion})!`,
             position: 'bottom',
             duration: 0,
             buttons: [

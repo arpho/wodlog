@@ -27,6 +27,7 @@ import {
 import { UsersService } from 'src/app/services/users/users.service';
 import { UserModel } from 'src/app/models/userModel';
 import { Md5 } from 'ts-md5';
+import packageInfo from '../../../../package.json';
 
 @Component({
   selector: 'app-user-menu',
@@ -56,6 +57,7 @@ export class UserMenuComponent implements OnInit {
 
   loggedUser = signal<UserModel>(new UserModel());
   gravatarUrl = signal<string>('');
+  appVersion = signal<string>(packageInfo.version);
 
   constructor() {
     addIcons({
