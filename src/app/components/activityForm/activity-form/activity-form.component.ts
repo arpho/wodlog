@@ -15,22 +15,14 @@ import { PrGraphComponent } from "../../pr-graph/pr-graph.component";
   standalone: true,
   //preserveWhitespaces: false
   imports: [
-    IonHeader,
-     IonTabs,
-      IonTab,
     IonInput,
     ReactiveFormsModule,
     FormsModule,
     IonToggle,
-    IonButton,
     IonIcon,
     PrListComponent,
-    IonTitle,
-    IonToolbar,
     IonFab,
     IonFabButton,
-    IonFabList,
-    IonContent,
     PrGraphComponent,
     IonSegment,
     IonSegmentButton,
@@ -52,7 +44,7 @@ this.unity.set($event.detail.checked?" sec ":" Kg ");
 this.editdActivity.emit(this.activity);
 }
 showUnity() {
- return this.unity()
+  return this.unity()?.includes("sec") ? "for time" : "RM";
 }
 showPrType() {
 return this.typePr() === "benchmark"? "benchmark":"regular"

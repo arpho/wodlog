@@ -16,8 +16,8 @@
 </div>
 
 <div class="tooltip-wrapper">
-  <ion-toggle [value]="unity().includes('sec')" (ionChange)="setUnity($event)">{{showUnity()}}</ion-toggle>
-  <span class="tooltip-text">Scegli Kg per esercizi basati sul peso (valore maggiore = migliore) o secondi per esercizi a tempo (tempo minore = migliore). Questa scelta cambierà il calcolo del tuo record migliore.</span>
+  <ion-toggle [checked]="unity().includes('sec')" [value]="unity().includes('sec')" (ionChange)="setUnity($event)">{{showUnity()}}</ion-toggle>
+  <span class="tooltip-text">Scegli RM per esercizi basati sul peso (valore maggiore = migliore) o for time per esercizi a tempo (tempo minore = migliore). Questa scelta cambierà il calcolo del tuo record migliore.</span>
 </div>
 <div class="segment-container" style="margin: 16px 0;">
   <ion-segment [value]="showList ? 'list' : 'graph'" (ionChange)="segmentChanged($event)" mode="ios">
