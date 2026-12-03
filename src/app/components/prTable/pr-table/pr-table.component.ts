@@ -1,8 +1,8 @@
 import { update } from '@angular/fire/database';
 import { UsersService } from './../../../services/users/users.service';
-import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, inject } from '@angular/core';
 import { ActivityModel } from 'src/app/models/activityModel';
-import { IonGrid, IonRow, IonCol, IonCard, IonButton, IonIcon, IonFabButton, IonFab, IonFabList, IonActionSheet,IonItem, IonItemSliding, IonItemOptions, IonItemOption,ToastController,IonSearchbar, SearchbarChangeEventDetail, IonModal, IonInput, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent } from "@ionic/angular/standalone";
+import { AlertController, IonGrid, IonRow, IonCol, IonCard, IonButton, IonIcon, IonFabButton, IonFab, IonFabList, IonActionSheet,IonItem, IonItemSliding, IonItemOptions, IonItemOption,ToastController,IonSearchbar, SearchbarChangeEventDetail, IonModal, IonInput, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent } from "@ionic/angular/standalone";
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -49,6 +49,7 @@ import { PrModel, triggerPrCelebration } from 'src/app/models/Pr';
 export class PrTableComponent  implements OnInit,OnChanges {
 
   selectedActivity: ActivityModel = new ActivityModel();
+  private alertCtrl = inject(AlertController);
   constructor(
     private router:Router,
     private service:ActivityService,
@@ -144,8 +145,9 @@ closeModal() {
   this.cdr.detectChanges();
 }
 
-savePr() {
-  const isSec = (this.modalPr.unity || this.selectedActivity.unity || '').includes('sec');
+async savePr() {
+  const activity = this.selectedActivity;
+  const isSec = (this.modalPr.unity || activity.unity || '').includes('sec');
   if (isSec) {
     this.modalPr.prestazione = Number(this.modalMinuti) * 60 + Number(this.modalSecondi);
     this.modalPr.unity = ' sec ';
@@ -159,20 +161,20 @@ savePr() {
     this.modalPr.id = Date.now();
   }
   
-  if (!this.selectedActivity.prList) {
-    this.selectedActivity.prList = [];
+  if (!activity.prList) {
+    activity.prList = [];
   }
 
   // Remember old max before pushing the new PR
-  const oldMaxPr = typeof this.selectedActivity.getMaxPr === 'function'
-    ? this.selectedActivity.getMaxPr()
+  const oldMaxPr = typeof activity.getMaxPr === 'function'
+    ? activity.getMaxPr()
     : null;
   const oldMaxVal = oldMaxPr && oldMaxPr.prestazione !== undefined && oldMaxPr.prestazione !== null
     ? Number(oldMaxPr.prestazione)
     : null;
 
   const newVal = Number(this.modalPr.prestazione);
-  this.selectedActivity.prList = [...this.selectedActivity.prList, this.modalPr];
+  activity.prList = [...activity.prList, this.modalPr];
   
   // Check if new PR is the best record
   const isNewRecord = newVal > 0 && (
@@ -181,19 +183,42 @@ savePr() {
     (isSec ? newVal < oldMaxVal : newVal > oldMaxVal)
   );
 
-  if (isNewRecord) {
-    this.triggerCelebration();
-  }
-
-  this.updateActivity(this.selectedActivity).then(res => {
-    // success toast handled in updateActivity
-  });
-  
   this.closeModal();
+
+  const celebrationDone = isNewRecord ? this.triggerCelebration() : Promise.resolve();
+  const saved = await this.updateActivity(activity);
+  await celebrationDone;
+
+  if (saved && activity.key) {
+    await this.askToViewPrDetail(activity);
+  }
 }
 
-triggerCelebration() {
-  triggerPrCelebration(this.ToastController);
+triggerCelebration(): Promise<void> {
+  return triggerPrCelebration(this.ToastController);
+}
+
+private async askToViewPrDetail(activity: ActivityModel) {
+  const alert = await this.alertCtrl.create({
+    header: 'Dettaglio PR',
+    message: `Vuoi visualizzare il dettaglio di "${activity.descrizione}"?`,
+    buttons: [
+      {
+        text: 'No',
+        role: 'cancel',
+        cssClass: 'secondary',
+      },
+      {
+        text: 'Sì',
+        role: 'confirm',
+      },
+    ],
+  });
+  await alert.present();
+  const { role } = await alert.onDidDismiss();
+  if (role === 'confirm') {
+    this.editPr(activity);
+  }
 }
 
   filter: any = undefined;
@@ -219,21 +244,23 @@ console.log("filtered pr", this.prList.filter(this.filter || (() => true)))
     this.isActionSheetOpen = isOpen;
   }
 
-async updateActivity(activity: ActivityModel) {
-
-  this.service.update(this.userKey,activity).then(res=>{
-    const toast = this.ToastController.create({
+async updateActivity(activity: ActivityModel): Promise<boolean> {
+  try {
+    await this.service.update(this.userKey, activity);
+    const toast = await this.ToastController.create({
       message: 'Pr aggiunto',
       duration: 2000
     });
-    toast.then(res=>res.present())
-  }).catch(err=>{
-    const toast = this.ToastController.create({
+    await toast.present();
+    return true;
+  } catch (err) {
+    const toast = await this.ToastController.create({
       message: 'Pr non aggiunto',
       duration: 2000
     });
-    toast.then(res=>res.present())
-  })
+    await toast.present();
+    return false;
+  }
 }
 
 
