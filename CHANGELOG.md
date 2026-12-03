@@ -2,6 +2,20 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.1.0)
+
+### Navigazione Rapida al Dettaglio PR
+- **UX (Dettaglio PR)**: Dopo aver registrato un nuovo PR dal menu contestuale della lista, l'app chiede ora all'utente se desidera aprire subito la pagina di dettaglio del PR (attendendo prima la conclusione della celebrazione con coppa e coriandoli in caso di nuovo record assoluto).
+
+## Novembre 2026 (v2.0.0)
+
+### Celebrazione Coppa PR, Release Tracking & Ottimizzazioni
+- **Features (Coppa Animata PR)**: Estesa la celebrazione dei nuovi record personali anche al menu contestuale della lista PR con coppa dorata animata oltre ai coriandoli.
+- **Features (Versione App)**: Visualizzazione del numero di release nel menu utente, nelle Impostazioni e nella notifica di aggiornamento PWA.
+- **UX (Tipo PR)**: Nel form dei PR le etichette del selettore unità sono ora **RM** e **for time**.
+- **Fix (Risultato WOD)**: Risolto il blocco nella chiusura dell'alert per aggiungere un risultato dopo la creazione di un WOD.
+- **Performance (Pulizia & Firebase Modulare)**: Rimossi `IonicModule` e Firebase `compat`, introdotto il caching delle query utente/risultati con unsubscribe dei listener real-time e aggiornato il runtime Cloud Functions a Node.js 22.
+
 ## Settembre 2026
 
 ### PR UI & Celebration Update

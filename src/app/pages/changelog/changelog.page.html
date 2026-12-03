@@ -12,6 +12,48 @@
   <div class="changelog-container">
     <ion-card class="glass-card animate-in">
       <ion-card-header>
+        <ion-card-subtitle>Dicembre 2026 — v2.1.0</ion-card-subtitle>
+        <ion-card-title>Navigazione Rapida al Dettaglio PR</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="change-item">
+          <ion-badge color="tertiary">UX</ion-badge>
+          <p><strong>Dettaglio PR dopo inserimento</strong>: Dopo aver aggiunto un nuovo PR dalla lista tramite menu contestuale, viene chiesto all'utente se vuole visualizzare subito la pagina di dettaglio del PR (attendendo il termine della coppa celebrativa in caso di nuovo record personale).</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="glass-card animate-in" style="--animation-delay: 0.05s">
+      <ion-card-header>
+        <ion-card-subtitle>Novembre 2026 — v2.0.0</ion-card-subtitle>
+        <ion-card-title>Celebrazione Coppa PR, Release Tracking &amp; Ottimizzazioni</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="change-item">
+          <ion-badge color="success">Features</ion-badge>
+          <p><strong>Coppa Animata &amp; Celebrazione PR</strong>: Estesa la celebrazione dei nuovi record personali anche al menu contestuale della lista PR, arricchendola con un'animazione dedicata di coppa dorata oltre ai coriandoli.</p>
+        </div>
+        <div class="change-item">
+          <ion-badge color="success">Features</ion-badge>
+          <p><strong>Versione App Visibile</strong>: Aggiunta la visualizzazione del numero di release nel menu utente, nella pagina Impostazioni e nella notifica di aggiornamento PWA.</p>
+        </div>
+        <div class="change-item">
+          <ion-badge color="tertiary">UX</ion-badge>
+          <p><strong>Etichette Tipo PR</strong>: Nel form di creazione e modifica attività, l'unità di misura è ora visualizzata come <strong>RM</strong> (peso) e <strong>for time</strong> (tempo).</p>
+        </div>
+        <div class="change-item">
+          <ion-badge color="warning">Fix</ion-badge>
+          <p><strong>Chiusura Alert Risultato WOD</strong>: Risolto il problema che impediva la chiusura dell'alert per l'aggiunta di un nuovo risultato dopo la creazione di un WOD.</p>
+        </div>
+        <div class="change-item">
+          <ion-badge color="warning">Performance</ion-badge>
+          <p><strong>Pulizia Architetturale &amp; Firebase Modulare</strong>: Rimossi i moduli legacy (<code>IonicModule</code> e Firebase <code>compat</code>), introdotto il caching delle query utente/risultati con chiusura automatica dei listener real-time e aggiornato il runtime delle Cloud Functions a Node.js 22.</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="glass-card animate-in" style="--animation-delay: 0.05s">
+      <ion-card-header>
         <ion-card-subtitle>Ottobre 2026</ion-card-subtitle>
         <ion-card-title>PR Percentage Calculator &amp; Modals</ion-card-title>
       </ion-card-header>
