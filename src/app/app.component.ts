@@ -2,12 +2,11 @@ import { Component, OnInit, ApplicationRef } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import { Router, NavigationEnd } from '@angular/router';
 import { IonApp, IonRouterOutlet, ToastController } from '@ionic/angular/standalone';
-import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { filter } from 'rxjs';
 import { ThemeService } from './services/theme/theme.service';
 import { getDatabase, ref, onValue } from '@angular/fire/database';
 import { NotificationService } from './services/notification/notification.service';
-import packageInfo from '../../package.json';
+import { AppUpdateService } from './services/app-update/app-update.service';
 
 @Component({
   selector: 'app-root',
@@ -21,11 +20,11 @@ export class AppComponent implements OnInit {
   constructor(
     private _auth: Auth,
     private router: Router,
-    private swUpdate: SwUpdate,
     private toastCtrl: ToastController,
     private themeService: ThemeService,
     private notificationService: NotificationService,
-    private appRef: ApplicationRef
+    private appRef: ApplicationRef,
+    private appUpdateService: AppUpdateService
   ) {
     this.themeService.initializeTheme();
 
@@ -113,34 +112,6 @@ export class AppComponent implements OnInit {
       setTimeout(() => this.appRef.tick(), 0);
     });
 
-    if (this.swUpdate.isEnabled) {
-      // Controlla gli aggiornamenti quando l'app torna in primo piano
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          this.swUpdate.checkForUpdate();
-        }
-      });
-
-      this.swUpdate.versionUpdates
-        .pipe(filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'))
-        .subscribe(async (evt) => {
-          const latestVersion = (evt.latestVersion?.appData as { version?: string } | undefined)?.version || packageInfo.version;
-          const toast = await this.toastCtrl.create({
-            message: `Nuova versione dell'app disponibile (v${latestVersion})!`,
-            position: 'bottom',
-            duration: 0,
-            buttons: [
-              {
-                text: 'Ricarica',
-                role: 'cancel',
-                handler: () => {
-                  window.location.reload();
-                }
-              }
-            ]
-          });
-          await toast.present();
-        });
-    }
+    this.appUpdateService.init();
   }
 }

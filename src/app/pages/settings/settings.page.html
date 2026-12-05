@@ -50,10 +50,17 @@
         <ion-select-option value="slate">🪨 Ardesia</ion-select-option>
       </ion-select>
     </ion-item>
-    <ion-item lines="none">
+    <ion-item [lines]="appUpdate.hasUpdate() ? 'full' : 'none'">
       <ion-icon slot="start" name="information-circle-outline"></ion-icon>
       <ion-label>Versione applicazione</ion-label>
       <ion-note slot="end">v{{ appVersion }}</ion-note>
     </ion-item>
+    @if (appUpdate.availableVersion(); as newVersion) {
+      <ion-item button lines="none" detail="false" (click)="applyUpdate()">
+        <ion-icon slot="start" name="cloud-download-outline" color="primary"></ion-icon>
+        <ion-label color="primary">Aggiorna a v{{ newVersion }}</ion-label>
+        <ion-note slot="end" color="primary">Disponibile</ion-note>
+      </ion-item>
+    }
   </ion-list>
 </ion-content>

@@ -18,8 +18,9 @@ import {
   IonNote
 } from '@ionic/angular/standalone';
 import { ThemeService, ThemeMode, ColorTheme } from 'src/app/services/theme/theme.service';
+import { AppUpdateService } from 'src/app/services/app-update/app-update.service';
 import { addIcons } from 'ionicons';
-import { colorPaletteOutline, brushOutline, informationCircleOutline } from 'ionicons/icons';
+import { colorPaletteOutline, brushOutline, informationCircleOutline, cloudDownloadOutline } from 'ionicons/icons';
 import packageInfo from '../../../../package.json';
 
 @Component({
@@ -48,10 +49,15 @@ import packageInfo from '../../../../package.json';
 })
 export class SettingsPage {
   private themeService = inject(ThemeService);
+  protected appUpdate = inject(AppUpdateService);
   readonly appVersion = packageInfo.version;
 
   constructor() {
-    addIcons({ colorPaletteOutline, brushOutline, informationCircleOutline });
+    addIcons({ colorPaletteOutline, brushOutline, informationCircleOutline, cloudDownloadOutline });
+  }
+
+  applyUpdate() {
+    void this.appUpdate.applyUpdate();
   }
 
   get currentTheme(): ThemeMode {

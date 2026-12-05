@@ -22,9 +22,11 @@ import {
   settingsOutline,
   homeOutline,
   peopleOutline,
-  shieldCheckmarkOutline
+  shieldCheckmarkOutline,
+  cloudDownloadOutline
 } from 'ionicons/icons';
 import { UsersService } from 'src/app/services/users/users.service';
+import { AppUpdateService } from 'src/app/services/app-update/app-update.service';
 import { UserModel } from 'src/app/models/userModel';
 import { Md5 } from 'ts-md5';
 import packageInfo from '../../../../package.json';
@@ -54,6 +56,7 @@ export class UserMenuComponent implements OnInit {
   public triggerId = 'user-menu-trigger-' + Math.random().toString(36).substring(2, 9);
   private usersService = inject(UsersService);
   private router = inject(Router);
+  protected appUpdate = inject(AppUpdateService);
 
   loggedUser = signal<UserModel>(new UserModel());
   gravatarUrl = signal<string>('');
@@ -62,13 +65,14 @@ export class UserMenuComponent implements OnInit {
   constructor() {
     addIcons({
       personCircleOutline,
-      logOutOutline,
+      cloudDownloadOutline,
+      homeOutline,
       personOutline,
       listOutline,
+      shieldCheckmarkOutline,
       settingsOutline,
-      homeOutline,
-      peopleOutline,
-      shieldCheckmarkOutline
+      logOutOutline,
+      peopleOutline
     });
   }
 
@@ -109,6 +113,10 @@ export class UserMenuComponent implements OnInit {
 
   openUserManagement() {
     this.router.navigate(['/users']);
+  }
+
+  applyUpdate() {
+    void this.appUpdate.applyUpdate();
   }
 
   logout() {
