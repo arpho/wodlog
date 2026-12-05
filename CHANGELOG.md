@@ -2,6 +2,12 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.2.0)
+
+### Aggiornamento PWA Non Intrusivo
+- **UX (Aggiornamenti App)**: Riprogettata la notifica di nuova versione tramite `AppUpdateService` (Pure Signals). L'avviso viene ora posticipato automaticamente durante la creazione/modifica di WOD, PR o profilo (e a modale aperta) per evitare perdite di dati.
+- **UX (Banner Gentile & Badge Persistente)**: Al rientro in una pagina sicura compare un toast discreto in alto con i pulsanti **Aggiorna** e **Dopo**. Se rimandato, resta comunque visibile un indicatore discreto nel menu utente e una voce dedicata in **Impostazioni** per aggiornare quando si desidera.
+
 ## Dicembre 2026 (v2.1.0)
 
 ### Navigazione Rapida al Dettaglio PR
