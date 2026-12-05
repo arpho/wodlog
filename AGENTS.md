@@ -51,3 +51,18 @@ In sintesi operativa:
 2. **Allineamento Changelog (quando applicabile)**:
    - Per nuove funzionalità o correzioni rilevanti per l'utente, aggiornare contestualmente [CHANGELOG.md](CHANGELOG.md) e la pagina in-app [src/app/pages/changelog/changelog.page.html](src/app/pages/changelog/changelog.page.html).
 
+---
+
+## 4. Verifica Obbligatoria con Test Unitari e Build di Produzione
+
+**REGOLA TASSATIVA**: Prima di considerare completato qualsiasi intervento sul codice:
+
+1. **Test Unitari Sempre Verdi**:
+   - Verificare sempre il funzionamento dell'applicazione eseguendo i test unitari (`npx ng test --watch=false --browsers=ChromeHeadless`) e aggiungendo/aggiornando i test per nuove funzionalità o bugfix.
+   - Nessuna regressione è ammessa: l'intera suite deve concludersi con il 100% di test superati.
+2. **Build di Produzione Obbligatoria per Modifiche Importanti/Impattanti**:
+   - Dopo modifiche strutturali, nuove funzionalità, aggiornamenti di dipendenze, modifiche a servizi condivisi, routing, PWA/Service Worker o Cloud Functions, verificare sempre che la build di produzione completi senza errori:
+     - Frontend: `npx ng build --configuration production`
+     - Cloud Functions (se modificate): `npm --prefix functions run build`
+
+
