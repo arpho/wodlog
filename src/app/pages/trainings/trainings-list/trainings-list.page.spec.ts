@@ -92,7 +92,7 @@ describe('TrainingsListPage', () => {
     await fixture.whenStable();
   });
 
-  it('should create and sort skills by most recent training session date', () => {
+  it('should create and sort skills by most recent training session date and creation date', () => {
     expect(component).toBeTruthy();
     expect(component.loading()).toBeFalse();
     expect(component.filteredSkills().map((s) => s.key)).toEqual([
@@ -100,6 +100,11 @@ describe('TrainingsListPage', () => {
       'du',
       'nuoto',
     ]);
+
+    const olderEmpty = new TrainingSkillModel({ name: 'Alpha', createdAt: 1000 }).setKey('a');
+    const newerEmpty = new TrainingSkillModel({ name: 'Beta', createdAt: 2000 }).setKey('b');
+    component.skills.set([olderEmpty, newerEmpty]);
+    expect(component.filteredSkills().map((s) => s.key)).toEqual(['b', 'a']);
   });
 
   it('should filter skills by search query', () => {

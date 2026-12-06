@@ -94,6 +94,7 @@ export class TrainingsListPage implements OnInit {
       const lastA = a.getLastSession()?.date ?? 0;
       const lastB = b.getLastSession()?.date ?? 0;
       if (lastB !== lastA) return lastB - lastA;
+      if (b.createdAt !== a.createdAt) return b.createdAt - a.createdAt;
       return a.name.localeCompare(b.name);
     });
   });

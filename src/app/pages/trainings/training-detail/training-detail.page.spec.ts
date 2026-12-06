@@ -89,10 +89,22 @@ describe('TrainingDetailPage', () => {
     await fixture.whenStable();
   });
 
-  it('should load skill and order sessions descending by date', () => {
+  it('should load skill and order sessions descending by date (and newest first on same day)', () => {
     expect(component).toBeTruthy();
     expect(component.skill()?.name).toBe('Corsa');
     expect(component.filteredSessions().map((s) => s.id)).toEqual(['s2', 's1']);
+
+    const sameDay = new Date('2026-12-06').getTime();
+    component.skill.set(
+      new TrainingSkillModel({
+        name: 'Corsa',
+        sessions: {
+          '1000-a': { date: sameDay, notes: 'Mattina' },
+          '2000-b': { date: sameDay, notes: 'Sera' },
+        },
+      }).setKey('corsa')
+    );
+    expect(component.filteredSessions().map((s) => s.id)).toEqual(['2000-b', '1000-a']);
   });
 
   it('should filter sessions by note text', () => {

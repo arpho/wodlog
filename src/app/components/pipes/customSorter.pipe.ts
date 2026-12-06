@@ -6,8 +6,9 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class CustomSorterPipe implements PipeTransform {
   transform(value: any, args?: any): any {
-    const sorterFunction = args[0];
+    if (!Array.isArray(value)) return value;
+    const sorterFunction = typeof args === 'function' ? args : args?.[0];
     const data = [...value];
-    return sorterFunction ? data.sort(sorterFunction) : value;
+    return sorterFunction ? data.sort(sorterFunction) : data;
   }
 }

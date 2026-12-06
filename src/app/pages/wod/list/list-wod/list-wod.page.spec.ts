@@ -48,4 +48,14 @@ describe('ListWodPage', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should sort filteredWods from most recent to oldest date', () => {
+    component.wods.set([
+      { key: 'old', title: 'Old', date: new Date('2026-01-01').getTime() } as any,
+      { key: 'newest', title: 'Newest', date: new Date('2026-12-06').getTime() } as any,
+      { key: 'mid', title: 'Mid', date: new Date('2026-06-15').getTime() } as any,
+    ]);
+
+    expect(component.filteredWods().map((w) => w.key)).toEqual(['newest', 'mid', 'old']);
+  });
 });

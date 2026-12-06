@@ -84,7 +84,10 @@ export class TrainingSkillModel {
 
   getLastSession(): TrainingSessionModel | null {
     if (!this.sessions || this.sessions.length === 0) return null;
-    return [...this.sessions].sort((a, b) => b.date - a.date)[0];
+    return [...this.sessions].sort((a, b) => {
+      if (b.date !== a.date) return b.date - a.date;
+      return b.id.localeCompare(a.id);
+    })[0];
   }
 
   getLastSessionDate(): string {

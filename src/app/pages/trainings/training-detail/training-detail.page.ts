@@ -86,7 +86,10 @@ export class TrainingDetailPage implements OnInit {
     const current = this.skill();
     if (!current) return [];
     const query = this.searchText().trim().toLowerCase();
-    const sorted = [...current.sessions].sort((a, b) => b.date - a.date);
+    const sorted = [...current.sessions].sort((a, b) => {
+      if (b.date !== a.date) return b.date - a.date;
+      return b.id.localeCompare(a.id);
+    });
     if (!query) return sorted;
     return sorted.filter(
       (s) =>

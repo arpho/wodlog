@@ -26,7 +26,6 @@ import { ResultsService } from 'src/app/services/results/results.service';
 import { ResultHandlerComponent } from "../../../../components/resultHandler/result-handler/result-handler.component";
 import { WodRatingComponent } from "../../../../components/wodRating/wod-rating.component";
 import { UsersService } from 'src/app/services/users/users.service';
-import { CustomSorterPipe } from 'src/app/components/pipes/customSorter.pipe';
 import { UserModel } from 'src/app/models/userModel';
 
 @Component({
@@ -52,7 +51,6 @@ import { UserModel } from 'src/app/models/userModel';
     FormsModule,
     ResultHandlerComponent,
     IonThumbnail,
-    CustomSorterPipe,
     IonItemSliding,
     IonItemOptions,
     IonItemOption,
@@ -172,7 +170,9 @@ title="";
       });
     }
 
-    return list;
+    return [...list].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
   });
 
   constructor(private service: WodService, private router: Router, private resultService:ResultsService, private users:UsersService, private alertCtrl: AlertController, private modalCtrl: ModalController) {
@@ -185,10 +185,7 @@ title="";
     this.title = `pr di ${this.user.firstName}`
     console.log("user",this.user);
     const callback = (data: { wods: WodModel[]; total: number }) => {
-      console.log('data', data);
       this.wods.set(data.wods);
-      console.log('wods', this.wods());
-      console.log("sorted wods", this.wods().sort(this.sorter));
     };
     this.unsubscribeWods = this.service.fetchWodsRealtime(callback);
   }
