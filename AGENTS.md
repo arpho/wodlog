@@ -57,13 +57,14 @@ In sintesi operativa:
 
 ## 4. Verifica Obbligatoria con Test Unitari e Build di Produzione
 
-**REGOLA TASSATIVA**: Prima di considerare completato qualsiasi intervento sul codice:
+**REGOLA TASSATIVA**: Dopo ogni modifica al codice sorgente, prima di chiudere il task e comporre i commit:
 
-1. **Test Unitari Sempre Verdi**:
-   - Verificare sempre il funzionamento dell'applicazione eseguendo i test unitari (`npx ng test --watch=false --browsers=ChromeHeadless`) e aggiungendo/aggiornando i test per nuove funzionalità o bugfix.
+1. **Test Unitari Esistenti e Nuovi Sempre Verdi**:
+   - Scrivere/aggiornare sempre test unitari dedicati per verificare le nuove funzionalità o i bugfix introdotti.
+   - Eseguire sempre l'intera suite di test unitari (`npx ng test --watch=false --browsers=ChromeHeadless`) per verificare sia i **test preesistenti** (nessuna regressione) sia i **nuovi test**.
    - Nessuna regressione è ammessa: l'intera suite deve concludersi con il 100% di test superati.
-2. **Build di Produzione Obbligatoria per Modifiche Importanti/Impattanti**:
-   - Dopo modifiche strutturali, nuove funzionalità, aggiornamenti di dipendenze, modifiche a servizi condivisi, routing, PWA/Service Worker o Cloud Functions, verificare sempre che la build di produzione completi senza errori:
+2. **Build di Produzione Sempre Obbligatoria**:
+   - Verificare sempre come passo finale che la build di produzione completi senza errori:
      - Frontend: `npx ng build --configuration production`
      - Cloud Functions (se modificate): `npm --prefix functions run build`
 
