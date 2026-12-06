@@ -125,5 +125,21 @@ describe('PrTableComponent', () => {
     expect(mockAlertCtrl.create).toHaveBeenCalled();
     expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/edit-activity?activityKey=act-2');
   });
+
+  it('should filter PR list by search term and delete activity when confirmed', async () => {
+    const squat = new ActivityModel({ descrizione: 'Back Squat', unity: ' Kg ' }).setKey('a1');
+    const clean = new ActivityModel({ descrizione: 'Power Clean', unity: ' Kg ' }).setKey('a2');
+    component.prList = [squat, clean];
+    fixture.detectChanges();
+
+    component.search({ detail: { value: 'squat' } });
+    expect(component.prList.filter(component.filter).map((a) => a.key)).toEqual(['a1']);
+
+    mockActivityService.delete.and.returnValue(Promise.resolve());
+    spyOn(window, 'confirm').and.returnValue(true);
+    await component.deletePr(squat);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(mockActivityService.delete).toHaveBeenCalledWith('user-1', squat);
+  });
 });
 
