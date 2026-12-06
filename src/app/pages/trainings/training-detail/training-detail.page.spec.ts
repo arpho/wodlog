@@ -135,6 +135,57 @@ describe('TrainingDetailPage', () => {
     );
   });
 
+  it('should render session cards, optional RPE indicator, and empty state in DOM', () => {
+    fixture.detectChanges();
+    const cards = fixture.nativeElement.querySelectorAll('.session-card');
+    expect(cards.length).toBe(2);
+    expect(cards[0].textContent).toContain('Lungo veloce 10km');
+    expect(cards[0].querySelector('.rpe-inline')).toBeNull();
+    expect(cards[1].textContent).toContain('Intervalli 8x400m');
+    expect(cards[1].querySelector('.rpe-inline')).not.toBeNull();
+
+    component.skill.set(new TrainingSkillModel({ name: 'Corsa', sessions: [] }).setKey('corsa'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Nessuna uscita ancora registrata');
+  });
+
+  it('should delete an existing session when modal returns delete and user confirms', async () => {
+    mockModalCtrl.create.and.returnValue(
+      Promise.resolve({
+        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
+        onDidDismiss: jasmine
+          .createSpy('onDidDismiss')
+          .and.returnValue(Promise.resolve({ data: { id: 's1' }, role: 'delete' })),
+      } as any)
+    );
+    mockAlertCtrl.create.and.returnValue(
+      Promise.resolve({
+        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
+        onDidDismiss: jasmine
+          .createSpy('onDidDismiss')
+          .and.returnValue(Promise.resolve({ role: 'destructive' })),
+      } as any)
+    );
+
+    await component.openSessionModal(sampleSkill.sessions[0]);
+    expect(mockTrainingService.deleteSession).toHaveBeenCalledWith('user-1', 'corsa', 's1');
+  });
+
+  it('should rename skill from detail header', async () => {
+    mockTrainingService.renameSkill.and.returnValue(Promise.resolve());
+    mockAlertCtrl.create.and.returnValue(
+      Promise.resolve({
+        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
+        onDidDismiss: jasmine
+          .createSpy('onDidDismiss')
+          .and.returnValue(Promise.resolve({ role: 'confirm', data: { values: { name: 'Running' } } })),
+      } as any)
+    );
+
+    await component.renameSkill();
+    expect(mockTrainingService.renameSkill).toHaveBeenCalledWith('user-1', 'corsa', 'Running');
+  });
+
   it('should unsubscribe from realtime skill listener on destroy', () => {
     fixture.destroy();
     expect(unsubscribeSpy).toHaveBeenCalled();

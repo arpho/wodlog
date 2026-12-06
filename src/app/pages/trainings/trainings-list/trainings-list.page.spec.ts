@@ -139,6 +139,82 @@ describe('TrainingsListPage', () => {
     );
   });
 
+  it('should render skill cards with last training date and empty state in DOM', () => {
+    fixture.detectChanges();
+    const cards = fixture.nativeElement.querySelectorAll('.skill-card');
+    expect(cards.length).toBe(3);
+    expect(cards[0].textContent).toContain('Corsa');
+    expect(cards[0].textContent).toContain('Ultimo allenamento:');
+    expect(cards[0].textContent).toContain('Lungo veloce');
+    expect(cards[2].textContent).toContain('Nuoto');
+    expect(cards[2].textContent).toContain('Nessuna sessione registrata');
+
+    component.skills.set([]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Nessun allenamento configurato');
+  });
+
+  it('should create a new skill via alert dialog', async () => {
+    mockAlertCtrl.create.and.returnValue(
+      Promise.resolve({
+        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
+        onDidDismiss: jasmine
+          .createSpy('onDidDismiss')
+          .and.returnValue(Promise.resolve({ role: 'confirm', data: { values: { name: 'Rematore' } } })),
+      } as any)
+    );
+
+    await component.createSkill();
+    expect(mockTrainingService.createSkill).toHaveBeenCalledWith('user-1', 'Rematore');
+  });
+
+  it('should rename and delete a skill via action sheet handlers', async () => {
+    const actionSheetCtrl = TestBed.inject(ActionSheetController) as jasmine.SpyObj<ActionSheetController>;
+    let capturedButtons: any[] = [];
+    actionSheetCtrl.create.and.callFake(async (opts: any) => {
+      capturedButtons = opts.buttons;
+      return { present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any;
+    });
+
+    mockTrainingService.renameSkill.and.returnValue(Promise.resolve());
+    mockTrainingService.deleteSkill.and.returnValue(Promise.resolve());
+
+    await component.openActions({ stopPropagation: jasmine.createSpy() } as any, sampleSkills[1]);
+
+    // Rename
+    mockAlertCtrl.create.and.returnValue(
+      Promise.resolve({
+        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
+        onDidDismiss: jasmine
+          .createSpy('onDidDismiss')
+          .and.returnValue(Promise.resolve({ role: 'confirm', data: { values: { name: 'Corsa Outdoor' } } })),
+      } as any)
+    );
+    const renameBtn = capturedButtons.find((b) => b.text === 'Rinomina');
+    renameBtn.handler();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(mockTrainingService.renameSkill).toHaveBeenCalledWith('user-1', 'corsa', 'Corsa Outdoor');
+
+    // Delete
+    mockAlertCtrl.create.and.returnValue(
+      Promise.resolve({
+        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
+        onDidDismiss: jasmine
+          .createSpy('onDidDismiss')
+          .and.returnValue(Promise.resolve({ role: 'destructive' })),
+      } as any)
+    );
+    const deleteBtn = capturedButtons.find((b) => b.text === 'Elimina');
+    deleteBtn.handler();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(mockTrainingService.deleteSkill).toHaveBeenCalledWith('user-1', 'corsa');
+  });
+
+  it('should navigate to skill detail when opening a skill', () => {
+    component.openSkillDetail(sampleSkills[1]);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/trainings', 'corsa']);
+  });
+
   it('should unsubscribe from realtime listener on destroy', () => {
     fixture.destroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
