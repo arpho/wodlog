@@ -1,0 +1,86 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ isEditing() ? 'Modifica sessione' : 'Nuova sessione' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">Annulla</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="session-form-container">
+    @if (skillName) {
+      <div class="skill-subtitle">{{ skillName }}</div>
+    }
+
+    <ion-item>
+      <ion-label position="stacked">Data</ion-label>
+      <ion-input type="date" [(ngModel)]="dateStr"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Note allenamento</ion-label>
+      <ion-textarea
+        [(ngModel)]="notes"
+        placeholder="Es. Intervalli 6x400m, lungo veloce 10 km, sensazioni..."
+        [autoGrow]="true"
+        [rows]="4"
+      ></ion-textarea>
+    </ion-item>
+
+    <div class="rpe-section">
+      <div class="rpe-header">
+        <span class="rpe-title">RPE (opzionale)</span>
+        @if (rpe() > 0) {
+          <div class="rpe-selected">
+            <img
+              [src]="'assets/images/rpe/rpe-' + rpe() + '.png'"
+              class="rpe-face"
+              alt="RPE"
+            />
+            <span>{{ rpe() }}/10</span>
+            <ion-button
+              fill="clear"
+              size="small"
+              color="medium"
+              (click)="clearRpe()"
+              aria-label="Rimuovi RPE"
+            >
+              <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+            </ion-button>
+          </div>
+        } @else {
+          <span class="rpe-unset">Non impostato</span>
+        }
+      </div>
+
+      <app-custom-slider
+        [maxValue]="10"
+        [iconType]="'bar'"
+        [(value)]="rpe"
+      ></app-custom-slider>
+    </div>
+
+    <ion-button
+      expand="block"
+      class="ion-margin-top"
+      (click)="save()"
+      [disabled]="!canSave()"
+    >
+      Salva sessione
+    </ion-button>
+
+    @if (isEditing()) {
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="danger"
+        (click)="remove()"
+      >
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Elimina sessione
+      </ion-button>
+    }
+  </div>
+</ion-content>
+

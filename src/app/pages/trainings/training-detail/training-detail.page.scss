@@ -1,0 +1,160 @@
+.detail-container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 12px 12px 88px;
+}
+
+.loader-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 0;
+}
+
+.detail-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+
+.summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-title {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.summary-meta {
+  font-size: 0.88rem;
+  opacity: 0.78;
+}
+
+.summary-count {
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 20px;
+  margin-top: 12px;
+  gap: 10px;
+
+  .empty-icon {
+    font-size: 46px;
+    color: var(--ion-color-primary);
+    opacity: 0.85;
+  }
+
+  h3 {
+    margin: 4px 0 0;
+  }
+
+  p {
+    margin: 0 0 8px;
+    opacity: 0.75;
+    max-width: 420px;
+  }
+}
+
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.session-card {
+  padding: 15px 16px;
+  cursor: pointer;
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.session-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ion-color-primary);
+  text-transform: capitalize;
+
+  ion-icon {
+    font-size: 1rem;
+  }
+}
+
+.session-notes {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  color: var(--ion-text-color);
+}
+
+.rpe-inline {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+
+  .rpe-face-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    margin-right: 3px;
+  }
+
+  .rpe-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 1px;
+  }
+
+  .rpe-mini-bar {
+    display: inline-block;
+    width: 3px;
+    border-radius: 1px;
+    background: var(--ion-color-medium);
+    opacity: 0.3;
+
+    &.active {
+      opacity: 1;
+    }
+
+    &.color-success { background: var(--ion-color-success); }
+    &.color-primary { background: var(--ion-color-primary); }
+    &.color-warning { background: var(--ion-color-warning); }
+    &.color-danger { background: var(--ion-color-danger); }
+  }
+
+  .rpe-value {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+    margin-left: 4px;
+  }
+}
+

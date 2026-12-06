@@ -46,6 +46,9 @@
         <ion-col>
           <app-home-square title="Wod" image="assets/images/wod.png" url="/wods-list"></app-home-square>
         </ion-col>
+        <ion-col>
+          <app-home-square title="Allenamenti" image="assets/images/trainings.png" url="/trainings"></app-home-square>
+        </ion-col>
         <ion-col *ngIf="user.role === 'editor'">
           <app-home-square title="Gestione Utenti" image="assets/images/users.png" url="/users"></app-home-square>
         </ion-col>

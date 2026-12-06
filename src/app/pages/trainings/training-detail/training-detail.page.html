@@ -1,0 +1,120 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/trainings"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">
+      {{ skill()?.name || 'Allenamento' }}
+    </ion-title>
+
+    <ion-buttons slot="end">
+      @if (skill()) {
+        <ion-button (click)="renameSkill()" aria-label="Rinomina allenamento">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+      }
+      <app-user-menu></app-user-menu>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="detail-container">
+    @if (loading()) {
+      <div class="loader-container">
+        <span class="loader"></span>
+      </div>
+    } @else if (!skill()) {
+      <div class="glass-panel empty-state">
+        <h3>Allenamento non trovato</h3>
+        <p>Questo allenamento potrebbe essere stato eliminato.</p>
+      </div>
+    } @else {
+      <div class="detail-summary glass-panel">
+        <div class="summary-info">
+          <h2 class="summary-title">{{ skill()!.name }}</h2>
+          @if (skill()!.getLastSession(); as last) {
+            <span class="summary-meta">
+              Ultimo allenamento: <strong>{{ last.getDate() }}</strong>
+            </span>
+          } @else {
+            <span class="summary-meta">Nessuna sessione registrata</span>
+          }
+        </div>
+        <ion-badge color="primary" class="summary-count">
+          {{ skill()!.sessions.length }} {{ skill()!.sessions.length === 1 ? 'sessione' : 'sessioni' }}
+        </ion-badge>
+      </div>
+
+      @if (skill()!.sessions.length > 0) {
+        <ion-searchbar
+          placeholder="Cerca nelle note o per data..."
+          show-clear-button="focus"
+          (ionInput)="onSearchInput($event)"
+        ></ion-searchbar>
+      }
+
+      @if (filteredSessions().length === 0) {
+        <div class="glass-panel empty-state">
+          <ion-icon name="document-text-outline" class="empty-icon"></ion-icon>
+          @if (skill()!.sessions.length === 0) {
+            <h3>Nessuna uscita ancora registrata</h3>
+            <p>Aggiungi la tua prima sessione con data e note per iniziare lo storico.</p>
+            <ion-button shape="round" (click)="openSessionModal()">
+              <ion-icon slot="start" name="add-outline"></ion-icon>
+              Registra prima sessione
+            </ion-button>
+          } @else {
+            <h3>Nessuna corrispondenza</h3>
+            <p>Nessuna sessione corrisponde a "{{ searchText() }}".</p>
+          }
+        </div>
+      } @else {
+        <div class="sessions-list">
+          @for (session of filteredSessions(); track session.id) {
+            <div class="glass-panel session-card" (click)="openSessionModal(session)">
+              <div class="session-header">
+                <div class="session-date">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>{{ formatSessionDate(session.date) }}</span>
+                </div>
+
+                @if (session.rpe) {
+                  <span class="rpe-inline" [title]="'RPE ' + session.rpe + '/10'">
+                    <img
+                      [src]="'assets/images/rpe/rpe-' + session.rpe + '.png'"
+                      class="rpe-face-icon"
+                      alt="RPE"
+                    />
+                    <span class="rpe-bars">
+                      @for (bar of rpeItems; track bar) {
+                        <span
+                          class="rpe-mini-bar"
+                          [class.active]="bar <= session.rpe"
+                          [ngClass]="'color-' + getRpeColor(bar, session.rpe)"
+                          [style.height.px]="4 + bar * 1.4"
+                        ></span>
+                      }
+                    </span>
+                    <span class="rpe-value">{{ session.rpe }}</span>
+                  </span>
+                }
+              </div>
+
+              <p class="session-notes">{{ session.notes }}</p>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (skill()) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button (click)="openSessionModal()" aria-label="Aggiungi sessione">
+        <ion-icon name="add"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+</ion-content>
+

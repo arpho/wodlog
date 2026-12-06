@@ -1,0 +1,120 @@
+.trainings-container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 12px 12px 88px;
+}
+
+.loader-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 0;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 20px;
+  margin-top: 16px;
+  gap: 10px;
+
+  .empty-icon {
+    font-size: 48px;
+    color: var(--ion-color-primary);
+    opacity: 0.85;
+  }
+
+  h3 {
+    margin: 4px 0 0;
+  }
+
+  p {
+    margin: 0 0 8px;
+    opacity: 0.75;
+    max-width: 420px;
+  }
+}
+
+.skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.skill-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  cursor: pointer;
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.skill-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skill-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.skill-name {
+  font-size: 1.15rem;
+  color: var(--ion-text-color);
+}
+
+.sessions-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.last-session-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--ion-text-color);
+  opacity: 0.85;
+
+  &.muted {
+    opacity: 0.55;
+  }
+
+  ion-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+}
+
+.last-session-notes {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ion-text-color);
+  opacity: 0.68;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+

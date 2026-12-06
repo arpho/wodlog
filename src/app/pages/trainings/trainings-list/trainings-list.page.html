@@ -1,0 +1,106 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-breadcrumbs>
+      <ion-breadcrumb href="#home">Home</ion-breadcrumb>
+      <ion-breadcrumb href="#trainings">Allenamenti</ion-breadcrumb>
+    </ion-breadcrumbs>
+    <ion-title class="ion-text-center">
+      <h1><strong>Allenamenti</strong></h1>
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <app-user-menu></app-user-menu>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="trainings-container">
+    <ion-searchbar
+      placeholder="Cerca allenamento / skill..."
+      show-clear-button="focus"
+      (ionInput)="onSearchInput($event)"
+    ></ion-searchbar>
+
+    @if (loading()) {
+      <div class="loader-container">
+        <span class="loader"></span>
+      </div>
+    } @else if (filteredSkills().length === 0) {
+      <div class="glass-panel empty-state">
+        <ion-icon name="fitness-outline" class="empty-icon"></ion-icon>
+        @if (skills().length === 0) {
+          <h3>Nessun allenamento configurato</h3>
+          <p>Aggiungi una skill o disciplina da tracciare (es. Corsa, Double Unders, Nuoto) per registrare le tue uscite.</p>
+          <ion-button shape="round" (click)="createSkill()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            Nuovo allenamento
+          </ion-button>
+        } @else {
+          <h3>Nessun risultato</h3>
+          <p>Nessuna skill corrisponde alla ricerca "{{ searchText() }}".</p>
+        }
+      </div>
+    } @else {
+      <div class="skills-list">
+        @for (skill of filteredSkills(); track skill.key) {
+          <div class="glass-panel skill-card" (click)="openSkillDetail(skill)">
+            <div class="skill-main">
+              <div class="skill-title-row">
+                <strong class="skill-name">{{ skill.name }}</strong>
+                <ion-badge color="primary" class="sessions-badge">
+                  {{ skill.sessions.length }} {{ skill.sessions.length === 1 ? 'sessione' : 'sessioni' }}
+                </ion-badge>
+              </div>
+
+              @if (skill.getLastSession(); as lastSession) {
+                <div class="last-session-date">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>Ultimo allenamento: <strong>{{ lastSession.getDate() }}</strong></span>
+                </div>
+                @if (lastSession.notes) {
+                  <p class="last-session-notes">{{ lastSession.notes }}</p>
+                }
+              } @else {
+                <div class="last-session-date muted">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>Nessuna sessione registrata</span>
+                </div>
+              }
+            </div>
+
+            <div class="skill-actions">
+              <ion-button
+                fill="solid"
+                color="primary"
+                size="small"
+                shape="round"
+                (click)="quickAddSession($event, skill)"
+                [attr.aria-label]="'Aggiungi sessione a ' + skill.name"
+              >
+                <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+              </ion-button>
+              <ion-button
+                fill="clear"
+                color="medium"
+                size="small"
+                shape="round"
+                (click)="openActions($event, skill)"
+                [attr.aria-label]="'Azioni per ' + skill.name"
+              >
+                <ion-icon slot="icon-only" name="ellipsis-horizontal"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="createSkill()" aria-label="Nuovo allenamento">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
+

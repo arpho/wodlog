@@ -71,6 +71,22 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/pr/pr-list/pr-list.page').then( m => m.PrListPage)
   },
   {
+    path: 'trainings',
+    loadComponent: () =>
+      import('./pages/trainings/trainings-list/trainings-list.page').then(
+        (m) => m.TrainingsListPage
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'trainings/:skillKey',
+    loadComponent: () =>
+      import('./pages/trainings/training-detail/training-detail.page').then(
+        (m) => m.TrainingDetailPage
+      ),
+    canActivate: [authGuard],
+  },
+  {
     path: 'profile',
     loadComponent: () => import('./pages/profile/profile.page').then( m => m.ProfilePage)
   },
