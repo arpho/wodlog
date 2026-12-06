@@ -2,6 +2,11 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.3.1)
+
+### Ordinamento Cronologico Allenamenti e WOD
+- **Fix (Ordinamento Date)**: Garantito l'ordinamento decrescente per data (dal più recente al più vecchio) nella lista degli allenamenti/skill (con fallback sulla data di creazione e ordinamento deterministico a parità di giorno), nello storico delle sessioni e nella lista WOD tramite Pure Signals (`computed()`). Corretto inoltre `CustomSorterPipe` per applicare correttamente la funzione di ordinamento.
+
 ## Dicembre 2026 (v2.3.0)
 
 ### Sezione Allenamenti / Skill Personali
