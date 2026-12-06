@@ -48,8 +48,10 @@ In sintesi operativa:
      - `PATCH` (`x.y.Z+1`): bugfix, rifiniture UI/UX, refactoring interni o pulizie del codice.
      - `MINOR` (`x.Y+1.0`): nuove funzionalità retrocompatibili.
      - `MAJOR` (`X+1.0.0`): modifiche architetturali o breaking changes.
-2. **Allineamento Changelog (quando applicabile)**:
-   - Per nuove funzionalità o correzioni rilevanti per l'utente, aggiornare contestualmente [CHANGELOG.md](CHANGELOG.md) e la pagina in-app [src/app/pages/changelog/changelog.page.html](src/app/pages/changelog/changelog.page.html).
+2. **Aggiornamento Obbligatorio del Changelog**:
+   - Ogni volta che viene aggiornato il numero di release, **DEVE** essere aggiornata contestualmente la pagina in-app [src/app/pages/changelog/changelog.page.html](src/app/pages/changelog/changelog.page.html) insieme al file [CHANGELOG.md](CHANGELOG.md), riportando il numero di versione e le modifiche introdotte.
+3. **Composizione Obbligatoria dei Commit Git**:
+   - Contestualmente all'aggiornamento della release e del changelog (dopo aver verificato test unitari e build), **DEVONO** sempre essere composti commit Git ordinati e atomici in formato **Conventional Commits** per tutte le modifiche pendenti, lasciando l'albero di lavoro pulito (senza eseguire `git push` salvo richiesta esplicita dell'utente).
 
 ---
 
