@@ -2,6 +2,12 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.3.0)
+
+### Sezione Allenamenti / Skill Personali
+- **Features (Lista Allenamenti / Skill)**: Nuova sezione privata (`/trainings`) accessibile dalla Home e dal Menu Utente per tracciare allenamenti e skill distinte dai WOD (es. *Corsa*, *Double Unders*, *Nuoto*), con visualizzazione immediata della data dell'ultimo allenamento e del conteggio sessioni.
+- **UX (Registrazione Rapida & Storico)**: Aggiunta rapida di una sessione direttamente dalla lista (pulsante `+`) o dal dettaglio della skill (`/trainings/:skillKey`), con data, note libere, RPE opzionale (1–10) e ricerca nello storico delle uscite.
+
 ## Dicembre 2026 (v2.2.0)
 
 ### Aggiornamento PWA Non Intrusivo
