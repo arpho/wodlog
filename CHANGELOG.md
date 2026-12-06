@@ -2,6 +2,11 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.3.2)
+
+### Copertura Completa Test Unitari CRUD & UI
+- **Test (CRUD & UI)**: Estesa la suite di test unitari coprendo sistematicamente le operazioni CRUD e il rendering delle viste su **Allenamenti/Skill** (`TrainingsListPage`, `TrainingDetailPage`, `TrainingSessionModalComponent`), **WOD e Risultati** (`CreateWodPage`, `EditWodPage`, `ListWodPage`, `ResultHandlerComponent`, `ResultFormComponent`), **PR** (`CreateActivityPage`, `ActivityFormComponent`, `PrListComponent`, `PrTableComponent`), **Profilo**, **Gestione Utenti** (`UsersListPage`, `UserPrivilegesPage`), **Home** e `CustomSliderComponent`.
+
 ## Dicembre 2026 (v2.3.1)
 
 ### Ordinamento Cronologico Allenamenti e WOD
