@@ -1,0 +1,185 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/wod-library"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">
+      {{ wod()?.title || 'Dettaglio WOD' }}
+    </ion-title>
+    <ion-buttons slot="end">
+      @if (wod()) {
+        <ion-button (click)="openShareModal()" aria-label="Condividi WOD">
+          <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
+        </ion-button>
+        @if (canEditWod()) {
+          <ion-button (click)="openEditWodModal()" aria-label="Modifica WOD">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button (click)="confirmDeleteWod()" color="danger" aria-label="Elimina WOD">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        }
+      }
+      <app-user-menu></app-user-menu>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="detail-container">
+    @if (loading()) {
+      <div class="loader-container">
+        <span class="loader"></span>
+      </div>
+    } @else if (!wod()) {
+      <div class="glass-panel empty-state">
+        <h3>WOD non trovato</h3>
+        <p>Questo WOD potrebbe essere stato eliminato.</p>
+      </div>
+    } @else {
+      <div class="glass-panel wod-overview">
+        <div class="overview-header">
+          <h2>{{ wod()!.title }}</h2>
+          <div class="badges-row">
+            @if (wod()!.isCanonical) {
+              <ion-badge color="primary">
+                <ion-icon name="sparkles-outline"></ion-icon>
+                Canonico
+              </ion-badge>
+            }
+            @if (wod()!.hero) {
+              <ion-badge color="danger">Hero</ion-badge>
+            }
+            @if (wod()!.girl) {
+              <ion-badge color="tertiary">Girl</ion-badge>
+            }
+            @if (wod()!.benchmark) {
+              <ion-badge color="secondary">Benchmark</ion-badge>
+            }
+            @if (wod()!.scoreType === 'forTime') {
+              <ion-badge color="light">For Time</ion-badge>
+            } @else if (wod()!.scoreType === 'weight') {
+              <ion-badge color="light">Carico (Kg)</ion-badge>
+            }
+          </div>
+        </div>
+
+        @if (wod()!.sharedBy; as sender) {
+          <div class="shared-by-pill">
+            <ion-icon name="person-outline"></ion-icon>
+            <span>Condiviso da <strong>{{ sender.name || sender.email }}</strong></span>
+          </div>
+        }
+
+        @if (wod()!.force.length > 0) {
+          <div class="section-block">
+            <h4>Forza</h4>
+            <ul>
+              @for (item of wod()!.force; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (wod()!.wod.length > 0) {
+          <div class="section-block">
+            <h4>WOD</h4>
+            <ul>
+              @for (item of wod()!.wod; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (wod()!.note) {
+          <div class="section-block">
+            <h4>Note</h4>
+            <p class="wod-note">{{ wod()!.note }}</p>
+          </div>
+        }
+      </div>
+
+      <div class="results-header">
+        <h3>I miei risultati</h3>
+        <ion-badge color="primary">
+          {{ mergedResults().length }} {{ mergedResults().length === 1 ? 'risultato' : 'risultati' }}
+        </ion-badge>
+      </div>
+
+      @if (mergedResults().length === 0) {
+        <div class="glass-panel empty-state">
+          <ion-icon name="trophy-outline" class="empty-icon"></ion-icon>
+          <h3>Nessun risultato registrato</h3>
+          <p>Registra la tua prima esecuzione di questo WOD per monitorare i tuoi progressi nel tempo.</p>
+          <ion-button shape="round" (click)="openResultModal()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            Registra risultato
+          </ion-button>
+        </div>
+      } @else {
+        <div class="results-list">
+          @for (res of mergedResults(); track res.id) {
+            <div class="glass-panel result-card" (click)="openResultModal(res)">
+              <div class="result-top">
+                <div class="result-date">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>{{ formatDate(res.date) }}</span>
+                </div>
+
+                <div class="result-badges">
+                  @if (res.fromPr || res.syncedPrId !== null) {
+                    <ion-badge color="warning">🏆 PR</ion-badge>
+                  }
+                  @if (res.scaled) {
+                    <ion-badge color="medium">Scalato</ion-badge>
+                  } @else if (!res.fromPr) {
+                    <ion-badge color="success">RX</ion-badge>
+                  }
+                </div>
+              </div>
+
+              <div class="result-main">
+                <span class="result-value">{{ res.result }}</span>
+
+                @if (res.rpe) {
+                  <span class="rpe-inline" [title]="'RPE ' + res.rpe + '/10'">
+                    <img
+                      [src]="'assets/images/rpe/rpe-' + res.rpe + '.png'"
+                      class="rpe-face-icon"
+                      alt="RPE"
+                    />
+                    <span class="rpe-bars">
+                      @for (bar of rpeItems; track bar) {
+                        <span
+                          class="rpe-mini-bar"
+                          [class.active]="bar <= res.rpe"
+                          [ngClass]="'color-' + getRpeColor(bar, res.rpe)"
+                          [style.height.px]="4 + bar * 1.4"
+                        ></span>
+                      }
+                    </span>
+                    <span class="rpe-value">{{ res.rpe }}</span>
+                  </span>
+                }
+              </div>
+
+              @if (res.note) {
+                <p class="result-note">{{ res.note }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (wod()) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button (click)="openResultModal()" aria-label="Aggiungi risultato">
+        <ion-icon name="add"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+</ion-content>

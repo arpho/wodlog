@@ -38,6 +38,14 @@ export class UserModel{
     return this
 
 }
+  isSuperuser(): boolean {
+    return this.role === 'superuser';
+  }
+
+  isAdmin(): boolean {
+    return this.role === 'editor' || this.role === 'superuser';
+  }
+
 serialize(){
   return{
     key: this.key,

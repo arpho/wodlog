@@ -1,0 +1,139 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ isEditing() ? 'Modifica risultato' : 'Nuovo risultato' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">Annulla</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="result-form-container">
+    @if (wodTitle) {
+      <div class="wod-subtitle">{{ wodTitle }}</div>
+    }
+
+    <ion-item>
+      <ion-label position="stacked">Data</ion-label>
+      <ion-input type="date" [(ngModel)]="dateStr"></ion-input>
+    </ion-item>
+
+    @if (activeScoreType() === 'forTime') {
+      <div class="time-row">
+        <ion-item class="time-field">
+          <ion-label position="stacked">Minuti</ion-label>
+          <ion-input
+            type="number"
+            min="0"
+            placeholder="0"
+            [ngModel]="minutes()"
+            (ngModelChange)="onMinutesChange($event)"
+          ></ion-input>
+        </ion-item>
+        <span class="time-sep">:</span>
+        <ion-item class="time-field">
+          <ion-label position="stacked">Secondi (0-59)</ion-label>
+          <ion-input
+            type="number"
+            min="0"
+            max="59"
+            placeholder="00"
+            [ngModel]="seconds()"
+            (ngModelChange)="onSecondsChange($event)"
+          ></ion-input>
+        </ion-item>
+      </div>
+    } @else if (activeScoreType() === 'weight') {
+      <ion-item>
+        <ion-label position="stacked">Carico (Kg)</ion-label>
+        <ion-input
+          type="number"
+          min="0"
+          step="0.5"
+          placeholder="Es. 80"
+          [ngModel]="weightKg()"
+          (ngModelChange)="onWeightChange($event)"
+        ></ion-input>
+      </ion-item>
+    } @else {
+      <ion-item>
+        <ion-label position="stacked">Risultato</ion-label>
+        <ion-input
+          type="text"
+          [(ngModel)]="freeText"
+          placeholder="Es. 12 round + 8 reps, 215 reps..."
+        ></ion-input>
+      </ion-item>
+    }
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="scaled">
+        Eseguito Scalato (disattiva per RX)
+      </ion-toggle>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Note (opzionale)</ion-label>
+      <ion-textarea
+        [(ngModel)]="note"
+        placeholder="Sensazioni, peso usato, variante..."
+        [autoGrow]="true"
+        [rows]="3"
+      ></ion-textarea>
+    </ion-item>
+
+    <div class="rpe-section">
+      <div class="rpe-header">
+        <span class="rpe-title">RPE (opzionale)</span>
+        @if (rpe() > 0) {
+          <div class="rpe-selected">
+            <img
+              [src]="'assets/images/rpe/rpe-' + rpe() + '.png'"
+              class="rpe-face"
+              alt="RPE"
+            />
+            <span>{{ rpe() }}/10</span>
+            <ion-button
+              fill="clear"
+              size="small"
+              color="medium"
+              (click)="clearRpe()"
+              aria-label="Rimuovi RPE"
+            >
+              <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+            </ion-button>
+          </div>
+        } @else {
+          <span class="rpe-unset">Non impostato</span>
+        }
+      </div>
+
+      <app-custom-slider
+        [maxValue]="10"
+        [iconType]="'bar'"
+        [(value)]="rpe"
+      ></app-custom-slider>
+    </div>
+
+    <ion-button
+      expand="block"
+      class="ion-margin-top"
+      (click)="save()"
+      [disabled]="!canSave()"
+    >
+      Salva risultato
+    </ion-button>
+
+    @if (isEditing()) {
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="danger"
+        (click)="remove()"
+      >
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Elimina risultato
+      </ion-button>
+    }
+  </div>
+</ion-content>

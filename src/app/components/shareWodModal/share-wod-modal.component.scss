@@ -1,0 +1,95 @@
+.share-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wod-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+
+  strong {
+    font-size: 1rem;
+    color: var(--ion-color-primary);
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.email-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+
+  .email-item {
+    flex: 1;
+  }
+
+  .add-email-btn {
+    height: 44px;
+    margin-bottom: 2px;
+  }
+}
+
+.helper-hint {
+  margin: -4px 4px 0;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.outcome-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feedback-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+
+  ion-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .email-list {
+    margin-top: 2px;
+    word-break: break-word;
+  }
+
+  &.success {
+    background: rgba(var(--ion-color-success-rgb), 0.12);
+    color: var(--ion-color-success-shade);
+  }
+
+  &.warning {
+    background: rgba(var(--ion-color-warning-rgb), 0.16);
+    color: var(--ion-color-warning-shade);
+  }
+
+  &.error {
+    background: rgba(var(--ion-color-danger-rgb), 0.12);
+    color: var(--ion-color-danger);
+  }
+
+  &.info {
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+    color: var(--ion-color-medium-shade);
+  }
+}

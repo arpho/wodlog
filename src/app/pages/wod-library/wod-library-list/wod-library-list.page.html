@@ -1,0 +1,159 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">Libreria WOD</ion-title>
+    <ion-buttons slot="end">
+      <app-user-menu></app-user-menu>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="library-container">
+    <div class="glass-panel filter-panel">
+      <ion-searchbar
+        placeholder="Cerca per nome, esercizio, nota..."
+        show-clear-button="focus"
+        (ionInput)="onSearchInput($event)"
+      ></ion-searchbar>
+
+      <div class="filter-chips">
+        <ion-chip
+          [color]="activeFilter() === 'all' ? 'primary' : 'medium'"
+          [outline]="activeFilter() !== 'all'"
+          (click)="setFilter('all')"
+        >
+          Tutti ({{ allWods().length }})
+        </ion-chip>
+        <ion-chip
+          [color]="activeFilter() === 'personal' ? 'primary' : 'medium'"
+          [outline]="activeFilter() !== 'personal'"
+          (click)="setFilter('personal')"
+        >
+          I miei
+        </ion-chip>
+        <ion-chip
+          [color]="activeFilter() === 'shared' ? 'primary' : 'medium'"
+          [outline]="activeFilter() !== 'shared'"
+          (click)="setFilter('shared')"
+        >
+          Condivisi
+        </ion-chip>
+        <ion-chip
+          [color]="activeFilter() === 'hero' ? 'danger' : 'medium'"
+          [outline]="activeFilter() !== 'hero'"
+          (click)="setFilter('hero')"
+        >
+          Hero
+        </ion-chip>
+        <ion-chip
+          [color]="activeFilter() === 'girl' ? 'tertiary' : 'medium'"
+          [outline]="activeFilter() !== 'girl'"
+          (click)="setFilter('girl')"
+        >
+          Girl
+        </ion-chip>
+        <ion-chip
+          [color]="activeFilter() === 'benchmark' ? 'secondary' : 'medium'"
+          [outline]="activeFilter() !== 'benchmark'"
+          (click)="setFilter('benchmark')"
+        >
+          Benchmark
+        </ion-chip>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loader-container">
+        <span class="loader"></span>
+      </div>
+    } @else if (filteredWods().length === 0) {
+      <div class="glass-panel empty-state">
+        <ion-icon name="book-outline" class="empty-icon"></ion-icon>
+        <h3>Nessun WOD trovato</h3>
+        <p>
+          @if (searchText().trim() || activeFilter() !== 'all') {
+            Prova a modificare i filtri o la ricerca.
+          } @else {
+            Crea il tuo primo WOD personale con il pulsante + in basso a destra.
+          }
+        </p>
+      </div>
+    } @else {
+      <div class="wods-grid">
+        @for (wod of filteredWods(); track wod.getScope() + '-' + wod.key) {
+          <div class="glass-panel wod-card" (click)="openDetail(wod)">
+            <div class="wod-card-header">
+              <div class="wod-title-wrap">
+                <h3>{{ wod.title }}</h3>
+                @if (wod.sharedBy; as sender) {
+                  <span class="shared-by-meta">
+                    <ion-icon name="person-outline"></ion-icon>
+                    Condiviso da {{ sender.name || sender.email }}
+                  </span>
+                }
+              </div>
+
+              <ion-button
+                fill="clear"
+                size="small"
+                (click)="openShareModal($event, wod)"
+                aria-label="Condividi WOD"
+              >
+                <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
+              </ion-button>
+            </div>
+
+            <div class="badges-row">
+              @if (wod.isCanonical) {
+                <ion-badge color="primary">
+                  <ion-icon name="sparkles-outline"></ion-icon>
+                  Canonico
+                </ion-badge>
+              }
+              @if (wod.hero) {
+                <ion-badge color="danger">Hero</ion-badge>
+              }
+              @if (wod.girl) {
+                <ion-badge color="tertiary">Girl</ion-badge>
+              }
+              @if (wod.benchmark) {
+                <ion-badge color="secondary">Benchmark</ion-badge>
+              }
+              @if (getScoreLabel(wod); as scoreLabel) {
+                <ion-badge color="light">{{ scoreLabel }}</ion-badge>
+              }
+            </div>
+
+            @if (wod.wod.length > 0) {
+              <ul class="exercise-preview">
+                @for (line of wod.wod.slice(0, 3); track $index) {
+                  <li>{{ line }}</li>
+                }
+                @if (wod.wod.length > 3) {
+                  <li class="more-lines">+ altri {{ wod.wod.length - 3 }} esercizi...</li>
+                }
+              </ul>
+            } @else if (wod.force.length > 0) {
+              <ul class="exercise-preview">
+                @for (line of wod.force.slice(0, 2); track $index) {
+                  <li>{{ line }}</li>
+                }
+              </ul>
+            } @else if (wod.note) {
+              <p class="note-preview">{{ wod.note }}</p>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="openCreateModal()" aria-label="Nuovo WOD in libreria">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

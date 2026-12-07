@@ -1,4 +1,11 @@
-import { IonFab, IonToggle, IonReorderGroup, IonReorder, IonLabel } from '@ionic/angular/standalone';
+import {
+  IonToggle,
+  IonReorderGroup,
+  IonReorder,
+  IonLabel,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/angular/standalone';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +18,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { WodModel } from 'src/app/models/wod';
+import { LibraryWodModel, WodScoreType } from 'src/app/models/libraryWod';
 import {
   DatetimeChangeEventDetail,
   IonDatetime,
@@ -62,7 +70,9 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
     IonDatetime,
     IonReorderGroup,
     IonReorder,
-    IonLabel
+    IonLabel,
+    IonSelect,
+    IonSelectOption
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -353,7 +363,13 @@ export class WodFormComponent implements OnInit, OnChanges {
     console.log('force', this.force());
   }
   @Output() submitWod = new EventEmitter<WodModel>();
+  @Output() submitLibraryWod = new EventEmitter<LibraryWodModel>();
   @Input({ required: true }) Wod = new WodModel();
+  @Input() hideDate = false;
+  @Input() showScoreType = false;
+  @Input() initialScoreType: WodScoreType = 'free';
+  @Input() allowCanonicalToggle = false;
+  @Input() initialIsCanonical = false;
   date = signal(new Date());
   wod = signal<string[]>([]);
   force = signal<string[]>([]);
@@ -362,6 +378,19 @@ export class WodFormComponent implements OnInit, OnChanges {
   hero = signal(false);
   girl = signal(false);
   benchmark = signal(false);
+  scoreType = signal<WodScoreType>('free');
+  isCanonical = signal(false);
+
+  updateScoreType(event: any) {
+    const val = event?.detail?.value;
+    if (val === 'forTime' || val === 'weight' || val === 'free') {
+      this.scoreType.set(val);
+    }
+  }
+
+  updateCanonical(event: any) {
+    this.isCanonical.set(Boolean(event?.detail?.checked));
+  }
 
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -369,12 +398,13 @@ export class WodFormComponent implements OnInit, OnChanges {
     this.date.set(new Date(this.Wod.date));
     this.title.set(this.Wod.title);
     this.note.set(this.Wod.note);
-    this.force.set(this.Wod.force);
-    this.wod.set(this.Wod.wod);
-    this.force.set(this.Wod.force);
+    this.force.set(this.Wod.force || []);
+    this.wod.set(this.Wod.wod || []);
     this.hero.set(this.Wod.hero);
     this.girl.set(this.Wod.girl);
     this.benchmark.set(this.Wod.benchmark);
+    this.scoreType.set(this.initialScoreType || 'free');
+    this.isCanonical.set(Boolean(this.initialIsCanonical));
   }
   submit() {
     this.Wod = new WodModel({
@@ -389,14 +419,28 @@ export class WodFormComponent implements OnInit, OnChanges {
       benchmark: this.benchmark()
     });
     this.submitWod.emit(this.Wod);
+    if (this.showScoreType) {
+      this.submitLibraryWod.emit(
+        new LibraryWodModel({
+          key: this.Wod.key,
+          title: this.title(),
+          note: this.note(),
+          force: this.force(),
+          wod: this.wod(),
+          girl: this.girl(),
+          hero: this.hero(),
+          benchmark: this.benchmark(),
+          scoreType: this.scoreType(),
+          isCanonical: this.isCanonical(),
+        })
+      );
+    }
   }
-  updateNote($event: IonInputCustomEvent<InputChangeEventDetail>) {
-    console.log('note', $event.detail.value);
-    this.note.set(String($event.detail.value));
+  updateNote($event: any) {
+    this.note.set(String($event?.detail?.value ?? ''));
   }
-  updateName($event: IonInputCustomEvent<InputChangeEventDetail>) {
-    console.log('name', $event.detail.value);
-    this.title.set(String($event.detail.value));
+  updateName($event: any) {
+    this.title.set(String($event?.detail?.value ?? ''));
   }
   updateDate($event: IonDatetimeCustomEvent<DatetimeChangeEventDetail>) {
     console.log('date', $event);
@@ -407,13 +451,13 @@ export class WodFormComponent implements OnInit, OnChanges {
     this.date.set(new Date(this.Wod.date));
     this.title.set(this.Wod.title);
     this.note.set(this.Wod.note);
-    this.force.set(this.Wod.force);
     this.wod.set(this.Wod.wod || []);
     this.force.set(this.Wod.force || []);
-    this.wod.set(this.Wod.wod);
     this.hero.set(this.Wod.hero);
     this.girl.set(this.Wod.girl);
     this.benchmark.set(this.Wod.benchmark);
+    this.scoreType.set(this.initialScoreType || 'free');
+    this.isCanonical.set(Boolean(this.initialIsCanonical));
   }
   formatDate4Picker() {
     return this.date().toISOString().split('T')[0];

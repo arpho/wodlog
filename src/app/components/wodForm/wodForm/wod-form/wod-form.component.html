@@ -3,6 +3,7 @@
     type="text"
     label="nome wod"
     [value]="title()"
+    (ionInput)="updateName($event)"
     (ionChange)="updateName($event)"
     labelPlacement="floating"
   ></ion-input>
@@ -12,17 +13,45 @@
     type="text"
     label="note"
     [value]="note()"
+    (ionInput)="updateNote($event)"
     (ionChange)="updateNote($event)"
     labelPlacement="floating"
   ></ion-input>
 </ion-item>
-<ion-item>
-  <ion-datetime
-    [value]="formatDate4Picker()"
-    (ionChange)="updateDate($event)"
-    presentation="date"
-  ></ion-datetime>
-</ion-item>
+@if (!hideDate) {
+  <ion-item>
+    <ion-datetime
+      [value]="formatDate4Picker()"
+      (ionChange)="updateDate($event)"
+      presentation="date"
+    ></ion-datetime>
+  </ion-item>
+}
+@if (showScoreType) {
+  <ion-item>
+    <ion-select
+      label="Tipo risultato"
+      labelPlacement="stacked"
+      interface="popover"
+      [value]="scoreType()"
+      (ionChange)="updateScoreType($event)"
+    >
+      <ion-select-option value="free">Testo libero (AMRAP / Rounds / Note)</ion-select-option>
+      <ion-select-option value="forTime">For Time (min:sec — sync PR)</ion-select-option>
+      <ion-select-option value="weight">Carico (Kg — sync PR)</ion-select-option>
+    </ion-select>
+  </ion-item>
+}
+@if (allowCanonicalToggle) {
+  <ion-item>
+    <ion-toggle
+      [checked]="isCanonical()"
+      (ionChange)="updateCanonical($event)"
+    >
+      WOD canonico condiviso (tutti gli utenti)
+    </ion-toggle>
+  </ion-item>
+}
 
 <div class="switches">
   <div id="hero">

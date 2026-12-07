@@ -67,6 +67,22 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'wod-library',
+    loadComponent: () =>
+      import('./pages/wod-library/wod-library-list/wod-library-list.page').then(
+        (m) => m.WodLibraryListPage
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'wod-library/:scope/:wodKey',
+    loadComponent: () =>
+      import('./pages/wod-library/wod-library-detail/wod-library-detail.page').then(
+        (m) => m.WodLibraryDetailPage
+      ),
+    canActivate: [authGuard],
+  },
+  {
     path: 'pr-list',
     loadComponent: () => import('./pages/pr/pr-list/pr-list.page').then( m => m.PrListPage)
   },

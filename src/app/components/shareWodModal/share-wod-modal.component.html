@@ -1,0 +1,123 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Condividi WOD</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">Chiudi</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="share-container">
+    <div class="wod-banner">
+      <strong>{{ wod.title }}</strong>
+      <p>
+        Verrà condivisa solo la scheda del WOD (i tuoi risultati personali non verranno mai condivisi).
+      </p>
+    </div>
+
+    <div class="email-input-row">
+      <ion-item class="email-item">
+        <ion-label position="stacked">Email destinatari</ion-label>
+        <ion-input
+          type="email"
+          inputmode="email"
+          placeholder="es. atleta@esempio.it"
+          [ngModel]="emailInput()"
+          (ngModelChange)="onInputChanged($event)"
+          (keydown)="onKeyDown($event)"
+          [disabled]="isSharing()"
+        ></ion-input>
+      </ion-item>
+      <ion-button
+        fill="outline"
+        class="add-email-btn"
+        (click)="addFromInput()"
+        [disabled]="isSharing() || !emailInput().trim()"
+        aria-label="Aggiungi email"
+      >
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <p class="helper-hint">
+      Premi Invio, virgola o <strong>+</strong> per aggiungere uno o più indirizzi email.
+    </p>
+
+    @if (validationError()) {
+      <div class="feedback-box error">
+        <ion-icon name="warning-outline"></ion-icon>
+        <span>{{ validationError() }}</span>
+      </div>
+    }
+
+    @if (emails().length > 0) {
+      <div class="chips-wrap">
+        @for (email of emails(); track email) {
+          <ion-chip color="primary" [outline]="true">
+            <ion-icon name="mail-outline"></ion-icon>
+            <ion-label>{{ email }}</ion-label>
+            <ion-icon
+              name="close-circle"
+              (click)="removeEmail(email)"
+              aria-label="Rimuovi email"
+            ></ion-icon>
+          </ion-chip>
+        }
+      </div>
+    }
+
+    @if (submitError()) {
+      <div class="feedback-box error">
+        <ion-icon name="warning-outline"></ion-icon>
+        <span>{{ submitError() }}</span>
+      </div>
+    }
+
+    @if (outcome(); as result) {
+      <div class="outcome-section">
+        @if (result.sharedEmails.length > 0) {
+          <div class="feedback-box success">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <div>
+              <strong>Condiviso con {{ result.sharedEmails.length }} {{ result.sharedEmails.length === 1 ? 'utente' : 'utenti' }}:</strong>
+              <div class="email-list">{{ result.sharedEmails.join(', ') }}</div>
+            </div>
+          </div>
+        }
+
+        @if (result.notFoundEmails.length > 0) {
+          <div class="feedback-box warning">
+            <ion-icon name="warning-outline"></ion-icon>
+            <div>
+              <strong>Email non trovate o utenti disabilitati:</strong>
+              <div class="email-list">{{ result.notFoundEmails.join(', ') }}</div>
+            </div>
+          </div>
+        }
+
+        @if (result.skippedSelf) {
+          <div class="feedback-box info">
+            <ion-icon name="mail-outline"></ion-icon>
+            <span>Il tuo indirizzo email è stato ignorato (il WOD è già nella tua libreria).</span>
+          </div>
+        }
+      </div>
+    }
+
+    <ion-button
+      expand="block"
+      class="ion-margin-top"
+      (click)="share()"
+      [disabled]="!canShare()"
+    >
+      @if (isSharing()) {
+        <ion-spinner name="crescent" slot="start"></ion-spinner>
+        Condivisione in corso...
+      } @else {
+        <ion-icon slot="start" name="share-social-outline"></ion-icon>
+        Condividi WOD
+      }
+    </ion-button>
+  </div>
+</ion-content>
