@@ -2,6 +2,11 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.4.1)
+
+### Rifinitura Testo Avviso Aggiornamento
+- **UX (Aggiornamenti App)**: Rinominato il pulsante di rinvio nel toast di nuova versione disponibile da *"Dopo"* a **"Ricordamelo più tardi"**.
+
 ## Dicembre 2026 (v2.4.0)
 
 ### Libreria WOD, WOD Canonici, Condivisione Email & Ruolo Superuser
