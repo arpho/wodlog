@@ -1,0 +1,57 @@
+ion-app {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-update-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 5px) 12px 5px;
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+  border-bottom: 1px solid rgba(var(--ion-color-primary-rgb), 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.app-update-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.35);
+  background: rgba(var(--ion-color-primary-rgb), 0.16);
+  color: var(--ion-text-color);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+
+  ion-icon {
+    font-size: 0.95rem;
+    color: var(--ion-color-primary);
+    flex-shrink: 0;
+  }
+
+  strong {
+    color: var(--ion-color-primary);
+    font-weight: 700;
+  }
+
+  &:hover {
+    background: rgba(var(--ion-color-primary-rgb), 0.24);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.app-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}

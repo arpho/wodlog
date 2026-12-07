@@ -1,7 +1,9 @@
 import { Component, OnInit, ApplicationRef } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import { Router, NavigationEnd } from '@angular/router';
-import { IonApp, IonRouterOutlet, ToastController } from '@ionic/angular/standalone';
+import { IonApp, IonIcon, IonRouterOutlet, ToastController } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { cloudDownloadOutline } from 'ionicons/icons';
 import { filter } from 'rxjs';
 import { ThemeService } from './services/theme/theme.service';
 import { getDatabase, ref, onValue } from '@angular/fire/database';
@@ -11,8 +13,9 @@ import { AppUpdateService } from './services/app-update/app-update.service';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
+  styleUrls: ['app.component.scss'],
   standalone: true,
-  imports: [IonApp, IonRouterOutlet],
+  imports: [IonApp, IonIcon, IonRouterOutlet],
 })
 export class AppComponent implements OnInit {
   private dbUnsubscribe: (() => void) | null = null;
@@ -24,8 +27,9 @@ export class AppComponent implements OnInit {
     private themeService: ThemeService,
     private notificationService: NotificationService,
     private appRef: ApplicationRef,
-    private appUpdateService: AppUpdateService
+    protected appUpdateService: AppUpdateService
   ) {
+    addIcons({ cloudDownloadOutline });
     this.themeService.initializeTheme();
 
     let previousEnabledState: boolean | null = null;
@@ -113,5 +117,9 @@ export class AppComponent implements OnInit {
     });
 
     this.appUpdateService.init();
+  }
+
+  applyUpdate(): void {
+    void this.appUpdateService.applyUpdate();
   }
 }

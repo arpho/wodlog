@@ -1,5 +1,18 @@
 <ion-app>
-  <main>
+  @if (appUpdateService.availableVersion(); as newVersion) {
+    <div class="app-update-bar" role="status" aria-live="polite">
+      <button
+        type="button"
+        class="app-update-badge"
+        (click)="applyUpdate()"
+        [attr.aria-label]="'Aggiorna WodLog alla versione ' + newVersion"
+      >
+        <ion-icon name="cloud-download-outline" aria-hidden="true"></ion-icon>
+        <span>Nuova versione v{{ newVersion }} · <strong>Aggiorna</strong></span>
+      </button>
+    </div>
+  }
+  <main class="app-main">
     <ion-router-outlet></ion-router-outlet>
   </main>
 </ion-app>
