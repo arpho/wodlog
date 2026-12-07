@@ -3,11 +3,12 @@ import { ListWodPage } from './list-wod.page';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { WodService } from 'src/app/services/wod/wod.service';
+import { WodLibraryService } from 'src/app/services/wod-library/wod-library.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { ResultsService } from 'src/app/services/results/results.service';
 import { ThemeService } from 'src/app/services/theme/theme.service';
 import { signal } from '@angular/core';
-import { AlertController, ModalController, provideIonicAngular } from '@ionic/angular/standalone';
+import { AlertController, ModalController, ToastController, provideIonicAngular } from '@ionic/angular/standalone';
 import { WodModel } from 'src/app/models/wod';
 import { UserModel } from 'src/app/models/userModel';
 
@@ -15,11 +16,13 @@ describe('ListWodPage', () => {
   let component: ListWodPage;
   let fixture: ComponentFixture<ListWodPage>;
   let mockWodService: jasmine.SpyObj<WodService>;
+  let mockWodLibraryService: jasmine.SpyObj<WodLibraryService>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockResultsService: jasmine.SpyObj<ResultsService>;
   let mockRouter: jasmine.SpyObj<Router>;
   let mockAlertCtrl: jasmine.SpyObj<AlertController>;
   let mockModalCtrl: jasmine.SpyObj<ModalController>;
+  let mockToastCtrl: jasmine.SpyObj<ToastController>;
   let unsubscribeSpy: jasmine.Spy;
 
   beforeEach(async () => {
@@ -28,6 +31,14 @@ describe('ListWodPage', () => {
     mockWodService.fetchWodsRealtime.and.returnValue(unsubscribeSpy);
     mockWodService.deleteWod.and.returnValue(Promise.resolve());
     mockWodService.rateWod.and.returnValue(Promise.resolve());
+
+    mockWodLibraryService = jasmine.createSpyObj('WodLibraryService', ['copyBoxWodToLibrary']);
+    mockWodLibraryService.copyBoxWodToLibrary.and.returnValue(Promise.resolve('copied-key'));
+
+    mockToastCtrl = jasmine.createSpyObj('ToastController', ['create']);
+    mockToastCtrl.create.and.returnValue(
+      Promise.resolve({ present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any)
+    );
 
     mockUsersService = jasmine.createSpyObj('UsersService', ['getLoggedUser', 'logout']);
     mockUsersService.getLoggedUser.and.returnValue(
@@ -48,11 +59,13 @@ describe('ListWodPage', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
         { provide: WodService, useValue: mockWodService },
+        { provide: WodLibraryService, useValue: mockWodLibraryService },
         { provide: UsersService, useValue: mockUsersService },
         { provide: ResultsService, useValue: mockResultsService },
         { provide: ThemeService, useValue: jasmine.createSpyObj('ThemeService', [], { currentTheme: signal('system') }) },
         { provide: AlertController, useValue: mockAlertCtrl },
         { provide: ModalController, useValue: mockModalCtrl },
+        { provide: ToastController, useValue: mockToastCtrl },
       ],
     }).compileComponents();
 
@@ -141,6 +154,16 @@ describe('ListWodPage', () => {
     );
     await component.rateWod(ownWod);
     expect(mockWodService.rateWod).toHaveBeenCalledWith('w1', 'user-1', 5);
+  });
+
+  it('should copy a Box WOD into the user library and allow superuser to edit any WOD', async () => {
+    const boxWod = new WodModel({ title: 'Box Monday', userKey: 'coach-1', wod: ['100 Burpees'] }).setKey('bw-1');
+    await component.copyToLibrary(boxWod);
+    expect(mockWodLibraryService.copyBoxWodToLibrary).toHaveBeenCalledWith('user-1', boxWod);
+    expect(mockToastCtrl.create).toHaveBeenCalled();
+
+    component.user = new UserModel({ key: 'su-1', role: 'superuser' });
+    expect(component.canManageWod(boxWod)).toBeTrue();
   });
 
   it('should unsubscribe from realtime WOD listener on destroy', () => {

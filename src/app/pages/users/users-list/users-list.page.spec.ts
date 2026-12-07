@@ -22,6 +22,7 @@ describe('UsersListPage', () => {
   const sampleUsers = [
     new UserModel({ key: 'u1', firstName: 'Coach', lastName: 'Admin', email: 'coach@box.it', role: 'editor', enabled: true }),
     new UserModel({ key: 'u2', firstName: 'Luca', lastName: 'Bianchi', email: 'luca@box.it', role: 'user', enabled: false }),
+    new UserModel({ key: 'u3', firstName: 'Boss', lastName: 'Global', email: 'boss@box.it', role: 'superuser', enabled: true }),
   ];
 
   beforeEach(async () => {
@@ -62,8 +63,12 @@ describe('UsersListPage', () => {
     fixture.detectChanges();
   });
 
-  it('should render athlete cards and filter by search, role, and enabled state', () => {
-    expect(fixture.nativeElement.querySelectorAll('.user-card').length).toBe(2);
+  it('should render athlete cards and filter by search, role (including superuser), and enabled state', () => {
+    expect(fixture.nativeElement.querySelectorAll('.user-card').length).toBe(3);
+    expect(fixture.nativeElement.textContent).toContain('Superuser');
+
+    component.roleFilter.set('superuser');
+    expect(component.filteredUsers().map((u) => u.key)).toEqual(['u3']);
 
     component.roleFilter.set('editor');
     expect(component.filteredUsers().map((u) => u.key)).toEqual(['u1']);
@@ -93,3 +98,4 @@ describe('UsersListPage', () => {
     expect(mockUsersService.deleteUser).toHaveBeenCalledWith('u2');
   });
 });
+

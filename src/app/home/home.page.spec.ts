@@ -42,13 +42,18 @@ describe('HomePage', () => {
     fixture.detectChanges();
   });
 
-  it('should render Pr, Wod, Allenamenti, Gestione Utenti squares and notification banner for editor', () => {
+  it('should render Pr, WOD del Box, Libreria WOD, Allenamenti, Gestione Utenti squares and notification banner for editor', () => {
     expect(component).toBeTruthy();
     const squares = Array.from(fixture.nativeElement.querySelectorAll('app-home-square')).map(
       (el: any) => el.getAttribute('title')
     );
-    expect(squares).toEqual(['Pr', 'Wod', 'Allenamenti', 'Gestione Utenti']);
+    expect(squares).toEqual(['Pr', 'WOD del Box', 'Libreria WOD', 'Allenamenti', 'Gestione Utenti']);
     expect(component.pendingNotificationsCount()).toBe(1);
     expect(fixture.nativeElement.textContent).toContain('1 utenti in attesa di abilitazione');
+  });
+
+  it('should recognize superuser as admin with Gestione Utenti access', () => {
+    component.user = new UserModel({ key: 'su', firstName: 'Super', lastName: 'Admin', role: 'superuser' });
+    expect(component.isAdmin).toBeTrue();
   });
 });

@@ -66,7 +66,7 @@ describe('UserPrivilegesPage', () => {
     fixture = TestBed.createComponent(UserPrivilegesPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 0));
     fixture.detectChanges();
   });
 
@@ -91,4 +91,14 @@ describe('UserPrivilegesPage', () => {
     expect(mockUsersService.deleteUser).toHaveBeenCalledWith('u2');
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/users']);
   });
+
+  it('should prevent non-superuser from managing a superuser target', () => {
+    component.isCallerSuperuser.set(false);
+    component.userProfile.set(new UserModel({ key: 'su-1', role: 'superuser', email: 'boss@box.it' }));
+    expect(component.canManageTarget()).toBeFalse();
+
+    component.isCallerSuperuser.set(true);
+    expect(component.canManageTarget()).toBeTrue();
+  });
 });
+
