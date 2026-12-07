@@ -2,6 +2,11 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.4.2)
+
+### Badge Rapido Aggiornamento in Testa all'App
+- **UX (Aggiornamenti App)**: Aggiunto un badge compatto e non intrusivo in testa all'applicazione quando è disponibile una nuova versione, permettendo di aggiornare subito con un solo tap da qualsiasi schermata senza coprire i controlli di navigazione.
+
 ## Dicembre 2026 (v2.4.1)
 
 ### Rifinitura Testo Avviso Aggiornamento
