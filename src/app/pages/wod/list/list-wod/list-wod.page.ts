@@ -1,5 +1,5 @@
 import { UserMenuComponent } from '../../../../components/userMenu/user-menu.component';
-import { Component, OnInit, OnDestroy, signal, computed, ViewChildren, QueryList } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed, ViewChildren, QueryList, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent,
@@ -16,10 +16,11 @@ import { IonContent,
   IonIcon,
    IonBreadcrumb,
   IonThumbnail, IonImg, IonButtons,
-  IonItemSliding, IonItemOptions, IonItemOption, IonSearchbar, IonChip, AlertController, ModalController } from '@ionic/angular/standalone';
+  IonItemSliding, IonItemOptions, IonItemOption, IonSearchbar, IonChip, AlertController, ModalController, ToastController } from '@ionic/angular/standalone';
 import { WodService } from 'src/app/services/wod/wod.service';
+import { WodLibraryService } from 'src/app/services/wod-library/wod-library.service';
 import { addIcons } from 'ionicons';
-import { add, trash, create, clipboard, star } from 'ionicons/icons';
+import { add, trash, create, clipboard, star, bookmarkOutline } from 'ionicons/icons';
 import { Router } from '@angular/router';
 import { WodModel } from 'src/app/models/wod';
 import { ResultsService } from 'src/app/services/results/results.service';
@@ -61,6 +62,40 @@ import { UserModel } from 'src/app/models/userModel';
 export class ListWodPage implements OnInit, OnDestroy {
   user!: UserModel;
   private unsubscribeWods?: () => void;
+  private readonly wodLibraryService = inject(WodLibraryService);
+  private readonly toastCtrl = inject(ToastController);
+
+  canManageWod(wod: WodModel): boolean {
+    if (!this.user) return false;
+    return (
+      this.user.role === 'editor' ||
+      this.user.role === 'superuser' ||
+      Boolean(wod.userKey && wod.userKey === this.user.key)
+    );
+  }
+
+  async copyToLibrary(wod: WodModel): Promise<void> {
+    if (!this.user?.key) return;
+    try {
+      await this.wodLibraryService.copyBoxWodToLibrary(this.user.key, wod);
+      const toast = await this.toastCtrl.create({
+        message: `"${wod.title || 'WOD'}" copiato nella tua Libreria WOD!`,
+        duration: 2800,
+        color: 'success',
+        position: 'bottom',
+      });
+      await toast.present();
+    } catch (error) {
+      console.error('Errore copia WOD in libreria:', error);
+      const toast = await this.toastCtrl.create({
+        message: 'Impossibile copiare il WOD nella libreria.',
+        duration: 3000,
+        color: 'danger',
+        position: 'bottom',
+      });
+      await toast.present();
+    }
+  }
 
   sorter = (a: WodModel, b: WodModel) => {
     return b.date -  a.date; //a.date - b.date;
@@ -74,7 +109,7 @@ title="";
     return new Date(wod.date).toLocaleDateString();
   }
   editWod(wod: WodModel) {
-    if (this.user.role !== 'editor' && (!wod.userKey || wod.userKey !== this.user.key)) {
+    if (!this.canManageWod(wod)) {
       return;
     }
     console.log('edit wod', wod);
@@ -176,7 +211,7 @@ title="";
   });
 
   constructor(private service: WodService, private router: Router, private resultService:ResultsService, private users:UsersService, private alertCtrl: AlertController, private modalCtrl: ModalController) {
-    addIcons({ add, trash, create, clipboard, star });
+    addIcons({ add, trash, create, clipboard, star, bookmarkOutline });
   }
 
   async ngOnInit() {

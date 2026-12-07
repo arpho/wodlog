@@ -38,6 +38,7 @@
                   [ngModel]="roleFilter()"
                   (ionChange)="roleFilter.set($event.detail.value)">
                   <ion-select-option value="all">Tutti i ruoli</ion-select-option>
+                  <ion-select-option value="superuser">Superuser</ion-select-option>
                   <ion-select-option value="editor">Editor (Admin)</ion-select-option>
                   <ion-select-option value="user">User (Atleta)</ion-select-option>
                 </ion-select>
@@ -97,8 +98,8 @@
 
         <div class="user-card-badges">
           <!-- Badge Ruolo -->
-          <ion-badge [color]="athlete.role === 'editor' ? 'secondary' : 'light'" class="role-badge">
-            {{ athlete.role === 'editor' ? 'Editor' : 'User' }}
+          <ion-badge [color]="athlete.role === 'superuser' ? 'warning' : (athlete.role === 'editor' ? 'secondary' : 'light')" class="role-badge">
+            {{ athlete.role === 'superuser' ? 'Superuser' : (athlete.role === 'editor' ? 'Editor' : 'User') }}
           </ion-badge>
 
           <!-- Badge Stato -->

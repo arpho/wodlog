@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, computed, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -74,9 +74,16 @@ export class UserPrivilegesPage implements OnInit {
   targetUid: string = '';
   userProfile = signal<UserModel | null>(null);
   isLoading = signal<boolean>(true);
+  isCallerSuperuser = signal<boolean>(false);
 
   selectedRole = signal<string>('user');
   isEnabled = signal<boolean>(true);
+
+  canManageTarget = computed(() => {
+    const target = this.userProfile();
+    if (!target) return false;
+    return target.role !== 'superuser' || this.isCallerSuperuser();
+  });
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -101,6 +108,12 @@ export class UserPrivilegesPage implements OnInit {
     if (!this.targetUid) {
       this.router.navigate(['/users']);
       return;
+    }
+    try {
+      const caller = await this.usersService.getLoggedUser();
+      this.isCallerSuperuser.set(caller?.role === 'superuser');
+    } catch {
+      this.isCallerSuperuser.set(false);
     }
     await this.loadUserProfile();
   }
@@ -131,7 +144,7 @@ export class UserPrivilegesPage implements OnInit {
 
   async savePrivileges() {
     const user = this.userProfile();
-    if (!user) return;
+    if (!user || !this.canManageTarget()) return;
 
     const loading = await this.loadingCtrl.create({
       message: 'Salvataggio privilegi in corso...',
@@ -178,7 +191,7 @@ export class UserPrivilegesPage implements OnInit {
 
   async confirmDeleteUser() {
     const user = this.userProfile();
-    if (!user) return;
+    if (!user || !this.canManageTarget()) return;
 
     const alert = await this.alertCtrl.create({
       header: 'Conferma Eliminazione',

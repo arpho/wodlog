@@ -63,16 +63,25 @@
               <ion-select 
                 label="Ruolo Utente" 
                 interface="popover" 
+                [disabled]="!canManageTarget()"
                 [ngModel]="selectedRole()"
                 (ionChange)="selectedRole.set($event.detail.value)">
                 <ion-select-option value="user">User (Atleta)</ion-select-option>
                 <ion-select-option value="editor">Editor (Admin/Coach)</ion-select-option>
+                @if (isCallerSuperuser() || userProfile()?.role === 'superuser') {
+                  <ion-select-option value="superuser">Superuser (Admin Globale)</ion-select-option>
+                }
               </ion-select>
             </ion-item>
             
             <p class="role-description">
-              Gli utenti <strong>Editor</strong> possono creare, modificare e rimuovere WODs, e regolare i privilegi di altri atleti. Gli utenti <strong>User</strong> possono solo registrare ed editare i propri PR e risultati personali.
+              I <strong>Superuser</strong> gestiscono i WOD canonici e possono nominare altri Superuser. Gli <strong>Editor</strong> gestiscono i WOD del Box e gli utenti ordinari. Gli utenti <strong>User</strong> gestiscono i propri PR, allenamenti e libreria personale.
             </p>
+            @if (!canManageTarget()) {
+              <p class="role-description">
+                Solo un <strong>Superuser</strong> può modificare o eliminare un altro account Superuser.
+              </p>
+            }
 
             <div class="divider"></div>
 
@@ -81,6 +90,7 @@
               <ion-icon name="lock-open-outline" slot="start" color="primary"></ion-icon>
               <ion-toggle 
                 justify="space-between" 
+                [disabled]="!canManageTarget()"
                 [checked]="isEnabled()"
                 (ionChange)="isEnabled.set($event.detail.checked)">
                 Stato Abilitazione
@@ -97,11 +107,11 @@
 
       <!-- Bottoni di Azione -->
       <div class="action-container">
-        <ion-button expand="block" (click)="savePrivileges()" class="save-button">
+        <ion-button expand="block" (click)="savePrivileges()" [disabled]="!canManageTarget()" class="save-button">
           <ion-icon name="save-outline" slot="start"></ion-icon>
           Salva Privilegi Utente
         </ion-button>
-        <ion-button expand="block" color="danger" fill="outline" (click)="confirmDeleteUser()" class="delete-button ion-margin-top">
+        <ion-button expand="block" color="danger" fill="outline" (click)="confirmDeleteUser()" [disabled]="!canManageTarget()" class="delete-button ion-margin-top">
           <ion-icon name="trash-outline" slot="start"></ion-icon>
           Elimina Utente Definitivamente
         </ion-button>

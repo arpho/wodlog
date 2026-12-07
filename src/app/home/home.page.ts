@@ -48,11 +48,15 @@ export class HomePage implements OnInit, OnDestroy {
     addIcons({ menu, alertCircleOutline });
   }
 
+  get isAdmin(): boolean {
+    return this.user?.role === 'editor' || this.user?.role === 'superuser';
+  }
+
   async ngOnInit(): Promise<void> {
     this.user = await this.users.getLoggedUser();
     this.title = `Benvenuto ${this.user.firstName} ${this.user.lastName}`;
 
-    if (this.user.role === 'editor') {
+    if (this.isAdmin) {
       this.notificationsSubscription = this.users.getPendingNotifications().subscribe((notifs) => {
         const pending = notifs.filter(n => !n.read);
         

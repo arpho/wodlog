@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-breadcrumbs>
       <ion-breadcrumb href="#home">Home</ion-breadcrumb>
-      <ion-breadcrumb href="#wod-list">Wods</ion-breadcrumb>
+      <ion-breadcrumb href="#wod-list">WOD del Box</ion-breadcrumb>
     </ion-breadcrumbs>
-    <ion-title  class="ion-text-center" size="large" >Wods</ion-title>
+    <ion-title  class="ion-text-center" size="large" >WOD del Box</ion-title>
   
     <ion-buttons slot="end">
       <app-user-menu></app-user-menu>
@@ -91,7 +91,10 @@
         <ion-item-option color="success" (click)="triggerResultHandler(item.key); slidingItem.close()">
           <ion-icon slot="icon-only" name="clipboard"></ion-icon>
         </ion-item-option>
-        @if (user.role === 'editor' || (item.userKey && item.userKey === user.key)) {
+        <ion-item-option color="tertiary" (click)="copyToLibrary(item); slidingItem.close()" aria-label="Copia nella mia Libreria">
+          <ion-icon slot="icon-only" name="bookmark-outline"></ion-icon>
+        </ion-item-option>
+        @if (canManageWod(item)) {
           <ion-item-option color="primary" (click)="editWod(item); slidingItem.close()">
             <ion-icon slot="icon-only" name="create"></ion-icon>
           </ion-item-option>

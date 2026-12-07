@@ -111,6 +111,10 @@ export class UserMenuComponent implements OnInit {
     this.router.navigate(['/wods-list']);
   }
 
+  openWodLibrary() {
+    this.router.navigate(['/wod-library']);
+  }
+
   openTrainings() {
     this.router.navigate(['/trainings']);
   }
