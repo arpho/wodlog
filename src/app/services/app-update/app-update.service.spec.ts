@@ -81,6 +81,10 @@ describe('AppUpdateService', () => {
         message: 'Nuova versione disponibile (v2.2.0)',
         position: 'top',
         duration: 8000,
+        buttons: [
+          { text: 'Ricordamelo più tardi', role: 'cancel' },
+          { text: 'Aggiorna', role: 'confirm' },
+        ],
       })
     );
     expect(mockToast.present).toHaveBeenCalled();
@@ -102,7 +106,7 @@ describe('AppUpdateService', () => {
     }
   });
 
-  it('should keep update signal active when dismissed with "Dopo" and not re-prompt on navigation', async () => {
+  it('should keep update signal active when dismissed with "Ricordamelo più tardi" and not re-prompt on navigation', async () => {
     mockRouter.url = '/home';
     mockToast.onDidDismiss.and.returnValue(Promise.resolve({ role: 'cancel' }));
     service.init();

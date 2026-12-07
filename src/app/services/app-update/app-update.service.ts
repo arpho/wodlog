@@ -101,7 +101,7 @@ export class AppUpdateService {
       duration: 8000,
       buttons: [
         {
-          text: 'Dopo',
+          text: 'Ricordamelo più tardi',
           role: 'cancel',
         },
         {
