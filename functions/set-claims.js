@@ -26,12 +26,12 @@ const enabledStr = process.argv[4];
 
 if (!email || !role || !enabledStr) {
   console.error('Usage: node set-claims.js <email> <role> <enabled>');
-  console.error('Example: node set-claims.js damicogiuseppe77@gmail.com editor true');
+  console.error('Example: node set-claims.js damicogiuseppe77@gmail.com superuser true');
   process.exit(1);
 }
 
-if (role !== 'editor' && role !== 'user') {
-  console.error('Error: Role must be "editor" or "user".');
+if (role !== 'editor' && role !== 'user' && role !== 'superuser') {
+  console.error('Error: Role must be "superuser", "editor", or "user".');
   process.exit(1);
 }
 

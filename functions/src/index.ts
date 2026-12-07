@@ -174,23 +174,29 @@ export const beforeUserCreated = functions.auth.user().onCreate(async (user: Use
 // --------------------------------------------------
 export const setClaims = onCall(functionOptions, async (request) => {
   const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
-  
+  let callerRole = isEmulator ? "superuser" : "user";
+
   if (!isEmulator) {
     // 1. Verifica autenticazione
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "L'utente deve essere autenticato per questa operazione.");
     }
 
-    // 2. Verifica privilegi admin (role === 'editor') del chiamante
+    // 2. Verifica privilegi admin (role === 'editor' | 'superuser') del chiamante
     const callerUid = request.auth.uid;
+    const claimRole = request.auth.token?.role as string | undefined;
     const db = getDatabase();
     const callerRef = db.ref(`userProfile/${callerUid}`);
     const callerSnapshot = await callerRef.once("value");
     const callerData = callerSnapshot.val();
-    const isCallerEditor = callerData && callerData.role === "editor";
+    callerRole = (claimRole === "superuser" || callerData?.role === "superuser")
+      ? "superuser"
+      : (claimRole === "editor" || callerData?.role === "editor")
+        ? "editor"
+        : "user";
 
-    if (!isCallerEditor) {
-      throw new HttpsError("permission-denied", "Solo gli amministratori (ruolo editor) possono modificare i privilegi degli utenti.");
+    if (callerRole !== "editor" && callerRole !== "superuser") {
+      throw new HttpsError("permission-denied", "Solo gli amministratori (editor o superuser) possono modificare i privilegi degli utenti.");
     }
   }
 
@@ -199,8 +205,12 @@ export const setClaims = onCall(functionOptions, async (request) => {
     throw new HttpsError("invalid-argument", "I parametri email, role ed enabled sono obbligatori.");
   }
 
-  if (role !== "editor" && role !== "user") {
-    throw new HttpsError("invalid-argument", "Il ruolo deve essere 'editor' o 'user'.");
+  if (role !== "superuser" && role !== "editor" && role !== "user") {
+    throw new HttpsError("invalid-argument", "Il ruolo deve essere 'superuser', 'editor' o 'user'.");
+  }
+
+  if (role === "superuser" && callerRole !== "superuser") {
+    throw new HttpsError("permission-denied", "Solo un superuser può assegnare il ruolo 'superuser'.");
   }
 
   logger.info(`Ricerca utente con email: ${email}...`);
@@ -209,6 +219,14 @@ export const setClaims = onCall(functionOptions, async (request) => {
     // 3. Cerca l'utente tramite email in Firebase Auth
     const userRecord = await getAuth().getUserByEmail(email);
     const targetUid = userRecord.uid;
+    const db = getDatabase();
+    const targetRef = db.ref(`userProfile/${targetUid}`);
+    const targetSnap = await targetRef.once("value");
+    const targetCurrentRole = targetSnap.val()?.role;
+
+    if (targetCurrentRole === "superuser" && callerRole !== "superuser") {
+      throw new HttpsError("permission-denied", "Solo un superuser può modificare i privilegi di un altro superuser.");
+    }
 
     logger.info(`Trovato utente ${targetUid}. Aggiornamento privilegi a role: '${role}', enabled: ${enabled}...`);
 
@@ -216,8 +234,6 @@ export const setClaims = onCall(functionOptions, async (request) => {
     await getAuth().setCustomUserClaims(targetUid, { enabled, role });
 
     // 5. Aggiorna il profilo nel database
-    const db = getDatabase();
-    const targetRef = db.ref(`userProfile/${targetUid}`);
     await targetRef.update({ role, enabled });
 
     logger.info(`Privilegi aggiornati con successo per ${email} (${targetUid})`);
@@ -227,6 +243,7 @@ export const setClaims = onCall(functionOptions, async (request) => {
       message: `Privilegi impostati con successo per l'utente ${email} (${targetUid}): role='${role}', enabled=${enabled}`
     };
   } catch (error: any) {
+    if (error instanceof HttpsError) throw error;
     logger.error("Errore durante l'aggiornamento dei claims:", error);
     throw new HttpsError("internal", `Errore durante la configurazione dei privilegi: ${error.message}`);
   }
@@ -237,6 +254,7 @@ export const setClaims = onCall(functionOptions, async (request) => {
 // --------------------------------------------------
 export const deleteUser = onCall(functionOptions, async (request) => {
   const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
+  let callerRole = isEmulator ? "superuser" : "user";
 
   if (!isEmulator) {
     // 1. Verifica autenticazione
@@ -244,21 +262,21 @@ export const deleteUser = onCall(functionOptions, async (request) => {
       throw new HttpsError("unauthenticated", "L'utente deve essere autenticato per questa operazione.");
     }
 
-    // 2. Verifica privilegi admin (role === 'editor') del chiamante
+    // 2. Verifica privilegi admin (role === 'editor' | 'superuser') del chiamante
     const callerUid = request.auth.uid;
-    const isCallerEditorClaim = request.auth.token && request.auth.token.role === "editor";
-    
-    let isCallerEditor = isCallerEditorClaim;
-    if (!isCallerEditor) {
-      const db = getDatabase();
-      const callerRef = db.ref(`userProfile/${callerUid}`);
-      const callerSnapshot = await callerRef.once("value");
-      const callerData = callerSnapshot.val();
-      isCallerEditor = callerData && callerData.role === "editor";
-    }
+    const claimRole = request.auth.token?.role as string | undefined;
+    const db = getDatabase();
+    const callerRef = db.ref(`userProfile/${callerUid}`);
+    const callerSnapshot = await callerRef.once("value");
+    const callerData = callerSnapshot.val();
+    callerRole = (claimRole === "superuser" || callerData?.role === "superuser")
+      ? "superuser"
+      : (claimRole === "editor" || callerData?.role === "editor")
+        ? "editor"
+        : "user";
 
-    if (!isCallerEditor) {
-      throw new HttpsError("permission-denied", "Solo gli amministratori (ruolo editor) possono eliminare gli utenti.");
+    if (callerRole !== "editor" && callerRole !== "superuser") {
+      throw new HttpsError("permission-denied", "Solo gli amministratori (editor o superuser) possono eliminare gli utenti.");
     }
 
     // 3. Prevenire auto-eliminazione
@@ -276,6 +294,10 @@ export const deleteUser = onCall(functionOptions, async (request) => {
 
   try {
     const db = getDatabase();
+    const targetSnap = await db.ref(`userProfile/${targetUid}`).once("value");
+    if (targetSnap.val()?.role === "superuser" && callerRole !== "superuser") {
+      throw new HttpsError("permission-denied", "Solo un superuser può eliminare un altro superuser.");
+    }
 
     // 1. Elimina utente da Firebase Auth
     try {
@@ -499,3 +521,154 @@ export const onWodCreated = functions.database.ref('/wods/{wodKey}')
       logger.error("Errore generico durante l'invio delle notifiche push per il WOD:", error);
     }
   });
+
+// --------------------------------------------------
+// CALLABLE: CONDIVISIONE WOD DELLA LIBRERIA VIA EMAIL (shareLibraryWod)
+// --------------------------------------------------
+export const shareLibraryWod = onCall(functionOptions, async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Questo servizio richiede l'autenticazione.");
+  }
+
+  const callerUid = request.auth.uid;
+  const callerEmail = (request.auth.token?.email || "").toLowerCase();
+  const { wod, recipientEmails } = request.data || {};
+
+  if (!wod || typeof wod !== "object" || !wod.title) {
+    throw new HttpsError("invalid-argument", "I dati del WOD da condividere non sono validi.");
+  }
+
+  if (!Array.isArray(recipientEmails) || recipientEmails.length === 0) {
+    throw new HttpsError("invalid-argument", "Specifica almeno un indirizzo email destinatario.");
+  }
+
+  const db = getDatabase();
+  const callerProfileSnap = await db.ref(`userProfile/${callerUid}`).once("value");
+  const callerProfile = callerProfileSnap.val() || {};
+  if (callerProfile.enabled === false) {
+    throw new HttpsError("permission-denied", "Account non abilitato.");
+  }
+
+  const senderName =
+    `${callerProfile.firstName || ""} ${callerProfile.lastName || ""}`.trim() ||
+    callerProfile.userName ||
+    callerEmail ||
+    "Un atleta";
+
+  const uniqueEmails = Array.from(
+    new Set(
+      recipientEmails
+        .map((e: any) => String(e || "").trim().toLowerCase())
+        .filter((e: string) => e.length > 0)
+    )
+  );
+
+  // Sanitizza il WOD escludendo rigorosamente eventuali risultati
+  const sanitizeList = (arr: any): Record<string, string> | undefined => {
+    if (!arr) return undefined;
+    const values = Array.isArray(arr) ? arr : Object.values(arr);
+    const cleaned = values.map((v: any) => String(v || "").trim()).filter((v: string) => v.length > 0);
+    if (cleaned.length === 0) return undefined;
+    const record: Record<string, string> = {};
+    cleaned.forEach((item, idx) => {
+      record[String(idx)] = item;
+    });
+    return record;
+  };
+
+  const scoreType =
+    wod.scoreType === "forTime" || wod.scoreType === "weight" || wod.scoreType === "free"
+      ? wod.scoreType
+      : "free";
+  const cleanForce = sanitizeList(wod.force);
+  const cleanWod = sanitizeList(wod.wod);
+
+  const sharedEmails: string[] = [];
+  const notFoundEmails: string[] = [];
+  let skippedSelf = false;
+  const now = Date.now();
+
+  for (const email of uniqueEmails) {
+    if (callerEmail && email === callerEmail) {
+      skippedSelf = true;
+      continue;
+    }
+
+    try {
+      const targetUser = await getAuth().getUserByEmail(email);
+      const targetUid = targetUser.uid;
+      if (targetUid === callerUid) {
+        skippedSelf = true;
+        continue;
+      }
+
+      const targetProfileSnap = await db.ref(`userProfile/${targetUid}`).once("value");
+      const targetProfile = targetProfileSnap.val();
+      if (targetProfile && targetProfile.enabled === false) {
+        notFoundEmails.push(email);
+        continue;
+      }
+
+      const targetLibraryRef = db.ref(`wodLibrary/${targetUid}`);
+      const newWodRef = targetLibraryRef.push();
+      const newKey = newWodRef.key!;
+
+      const wodPayload: Record<string, any> = {
+        key: newKey,
+        title: String(wod.title).trim(),
+        note: wod.note ? String(wod.note) : "",
+        hero: Boolean(wod.hero),
+        girl: Boolean(wod.girl),
+        benchmark: Boolean(wod.benchmark),
+        scoreType,
+        isCanonical: false,
+        createdAt: now,
+        updatedAt: now,
+        sharedBy: {
+          uid: callerUid,
+          name: senderName,
+          email: callerEmail,
+          sharedAt: now,
+        },
+      };
+      if (cleanForce) wodPayload.force = cleanForce;
+      if (cleanWod) wodPayload.wod = cleanWod;
+
+      await newWodRef.set(wodPayload);
+      sharedEmails.push(email);
+
+      // Invio notifica push FCM al destinatario (best-effort)
+      try {
+        const tokensSnap = await db.ref(`fcmTokens/${targetUid}`).once("value");
+        if (tokensSnap.exists()) {
+          const tokens: string[] = [];
+          tokensSnap.forEach((child) => {
+            const val = child.val();
+            if (val?.token) tokens.push(val.token);
+          });
+          const uniqueTokens = Array.from(new Set(tokens));
+          if (uniqueTokens.length > 0) {
+            await getMessaging().sendEachForMulticast({
+              tokens: uniqueTokens,
+              notification: {
+                title: "Nuovo WOD condiviso con te!",
+                body: `${senderName} ha condiviso "${wodPayload.title}" nella tua Libreria WOD.`,
+              },
+            });
+          }
+        }
+      } catch (notifErr) {
+        logger.warn(`Notifica push fallita per ${targetUid}:`, notifErr);
+      }
+    } catch (lookupErr: any) {
+      logger.info(`Utente non trovato per condivisione (${email}):`, lookupErr?.code || lookupErr?.message);
+      notFoundEmails.push(email);
+    }
+  }
+
+  return {
+    sharedEmails,
+    notFoundEmails,
+    skippedSelf,
+  };
+});
