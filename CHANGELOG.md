@@ -2,6 +2,15 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.4.0)
+
+### Libreria WOD, WOD Canonici, Condivisione Email & Ruolo Superuser
+- **Features (Libreria WOD)**: Nuova sezione **Libreria WOD** (`/wod-library`) accessibile da Home e Menu Utente con i WOD canonici CrossFit condivisi (Girls, Hero e Benchmark) e i WOD personali creabili con lo stesso editor dei WOD del Box (inclusa scansione lavagna AI).
+- **Features (Risultati Multipli & Sync PR)**: Ogni WOD in libreria supporta uno storico multiplo di risultati personali (For Time, Carico Kg o testo libero, RX/Scalato, RPE e note). Per Hero, Girl e Benchmark misurabili, l'app propone con conferma la sincronizzazione nella sezione **I miei PR** (con celebrazione 🏆 su nuovo record) e integra nello storico eventuali PR preesistenti.
+- **Features (Condivisione via Email)**: Nuova Cloud Function `shareLibraryWod` e modale con inserimento email a chip per condividere la scheda di un WOD (senza mai condividere i risultati personali) con altri utenti registrati, con notifica push e badge *"Condiviso da..."*.
+- **UX (WOD del Box)**: Rinominata la sezione *I miei WOD* in **WOD del Box** e aggiunta l'azione rapida per copiare un WOD del Box nella propria Libreria WOD.
+- **Security (Ruolo Superuser)**: Introdotto il ruolo globale `superuser` (gerarchia `user < editor < superuser`) con accesso esclusivo alla gestione dei WOD canonici e alla nomina/gestione di altri Superuser, supportato da regole Firebase RTDB, Cloud Functions (`setClaims`, `deleteUser`), script CLI (`functions/set-claims.js`, `functions/seed-canonical-wods.js`) e UI dedicata.
+
 ## Dicembre 2026 (v2.3.2)
 
 ### Copertura Completa Test Unitari CRUD & UI
