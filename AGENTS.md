@@ -51,7 +51,7 @@ In sintesi operativa:
 2. **Aggiornamento Obbligatorio del Changelog**:
    - Ogni volta che viene aggiornato il numero di release, **DEVE** essere aggiornata contestualmente la pagina in-app [src/app/pages/changelog/changelog.page.html](src/app/pages/changelog/changelog.page.html) insieme al file [CHANGELOG.md](CHANGELOG.md), riportando il numero di versione e le modifiche introdotte.
 3. **Composizione Obbligatoria dei Commit Git**:
-   - Contestualmente all'aggiornamento della release e del changelog (dopo aver verificato test unitari e build), **DEVONO** sempre essere composti commit Git ordinati e atomici in formato **Conventional Commits** per tutte le modifiche pendenti, lasciando l'albero di lavoro pulito (senza eseguire `git push` salvo richiesta esplicita dell'utente).
+   - **Dopo ogni modifica**, una volta che i test unitari e la build di produzione hanno avuto successo, **DEVONO** sempre essere composti automaticamente commit Git ordinati e atomici in formato **Conventional Commits** per tutte le modifiche pendenti, lasciando l'albero di lavoro pulito (senza eseguire `git push` salvo richiesta esplicita dell'utente). Non committare mai codice prima che i test siano verdi.
 
 ---
 
@@ -67,5 +67,7 @@ In sintesi operativa:
    - Verificare sempre come passo finale che la build di produzione completi senza errori:
      - Frontend: `npx ng build --configuration production`
      - Cloud Functions (se modificate): `npm --prefix functions run build`
+3. **Commit Immediato Dopo il Successo dei Test**:
+   - Dopo ogni modifica, non appena l'intera suite di test unitari e la build di produzione hanno avuto successo, **DEVE** essere composto immediatamente il commit (o i commit atomici) di tutte le modifiche pendenti in formato **Conventional Commits**, lasciando sempre `git status` pulito (senza eseguire `git push` salvo richiesta esplicita dell'utente).
 
 
