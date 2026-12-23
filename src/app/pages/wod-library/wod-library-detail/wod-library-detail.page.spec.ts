@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AlertController,
   ModalController,
   NavController,
   ToastController,
   provideIonicAngular,
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { WodLibraryDetailPage } from './wod-library-detail.page';
 import { WodLibraryService } from 'src/app/services/wod-library/wod-library.service';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -21,7 +21,7 @@ describe('WodLibraryDetailPage', () => {
   let mockLibraryService: jasmine.SpyObj<WodLibraryService>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockModalCtrl: jasmine.SpyObj<ModalController>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
   let mockToastCtrl: jasmine.SpyObj<ToastController>;
   let mockRouter: jasmine.SpyObj<Router>;
   let unsubWodSpy: jasmine.Spy;
@@ -103,7 +103,8 @@ describe('WodLibraryDetailPage', () => {
     );
 
     mockModalCtrl = jasmine.createSpyObj('ModalController', ['create']);
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
     mockToastCtrl = jasmine.createSpyObj('ToastController', ['create']);
     mockToastCtrl.create.and.returnValue(
       Promise.resolve({ present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any)
@@ -129,7 +130,7 @@ describe('WodLibraryDetailPage', () => {
         { provide: WodLibraryService, useValue: mockLibraryService },
         { provide: UsersService, useValue: mockUsersService },
         { provide: ModalController, useValue: mockModalCtrl },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: ToastController, useValue: mockToastCtrl },
       ],
     }).compileComponents();
@@ -175,19 +176,11 @@ describe('WodLibraryDetailPage', () => {
       } as any)
     );
 
-    let confirmSyncHandler: (() => void) | undefined;
-    mockAlertCtrl.create.and.callFake(async (opts: any) => {
-      confirmSyncHandler = opts.buttons[1].handler;
-      return { present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any;
-    });
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
 
     await component.openResultModal();
     expect(mockLibraryService.saveWodResult).toHaveBeenCalledWith('u1', 'girl-fran', freshResult);
-    expect(mockAlertCtrl.create).toHaveBeenCalled();
-
-    confirmSyncHandler!();
-    await new Promise((r) => setTimeout(r, 0));
-
+    expect(mockDialogService.confirm).toHaveBeenCalled();
     expect(mockLibraryService.syncResultToPr).toHaveBeenCalledWith('u1', canonicalFran, freshResult);
   });
 

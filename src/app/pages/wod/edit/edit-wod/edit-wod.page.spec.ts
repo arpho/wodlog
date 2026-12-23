@@ -7,12 +7,12 @@ import { UsersService } from 'src/app/services/users/users.service';
 import { ResultsService } from 'src/app/services/results/results.service';
 import { ThemeService } from 'src/app/services/theme/theme.service';
 import {
-  AlertController,
   ModalController,
   NavController,
   ToastController,
   provideIonicAngular,
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { Functions } from '@angular/fire/functions';
 import { signal } from '@angular/core';
 import { WodModel } from 'src/app/models/wod';
@@ -24,7 +24,7 @@ describe('EditWodPage', () => {
   let mockWodService: jasmine.SpyObj<WodService>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockResultsService: jasmine.SpyObj<ResultsService>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
   let mockToastCtrl: jasmine.SpyObj<ToastController>;
 
   beforeEach(async () => {
@@ -40,13 +40,8 @@ describe('EditWodPage', () => {
     mockResultsService = jasmine.createSpyObj('ResultsService', ['getResult']);
     mockResultsService.getResult.and.returnValue(Promise.resolve([{ key: 'r1', result: '3:15' } as any]));
 
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
-    mockAlertCtrl.create.and.returnValue(
-      Promise.resolve({
-        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-        onDidDismiss: jasmine.createSpy('onDidDismiss').and.returnValue(Promise.resolve({ role: 'cancel' })),
-      } as any)
-    );
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
 
     mockToastCtrl = jasmine.createSpyObj('ToastController', ['create']);
     mockToastCtrl.create.and.returnValue(
@@ -63,7 +58,7 @@ describe('EditWodPage', () => {
         { provide: ResultsService, useValue: mockResultsService },
         { provide: ThemeService, useValue: jasmine.createSpyObj('ThemeService', [], { currentTheme: signal('system') }) },
         { provide: ModalController, useValue: jasmine.createSpyObj('ModalController', ['create']) },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: ToastController, useValue: mockToastCtrl },
         { provide: Functions, useValue: {} },
         { provide: NavController, useValue: jasmine.createSpyObj('NavController', ['navigateBack', 'navigateForward']) },
@@ -92,16 +87,10 @@ describe('EditWodPage', () => {
     expect(mockWodService.updateWod).toHaveBeenCalledWith(updated);
   });
 
-  it('should delete WOD when user confirms alert', async () => {
-    let confirmHandler: (() => void) | undefined;
-    mockAlertCtrl.create.and.callFake(async (opts: any) => {
-      confirmHandler = opts.buttons[1].handler;
-      return { present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any;
-    });
+  it('should delete WOD when user confirms dialog', async () => {
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
 
     await component.deleteWod('123');
-    expect(confirmHandler).toBeDefined();
-    confirmHandler!();
     await new Promise((r) => setTimeout(r, 0));
     expect(mockWodService.deleteWod).toHaveBeenCalledWith(component.Wod);
   });

@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
-  AlertController,
   LoadingController,
   NavController,
   ToastController,
   provideIonicAngular,
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { of } from 'rxjs';
 import { UsersListPage } from './users-list.page';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -17,7 +17,7 @@ describe('UsersListPage', () => {
   let fixture: ComponentFixture<UsersListPage>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockRouter: jasmine.SpyObj<Router>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
 
   const sampleUsers = [
     new UserModel({ key: 'u1', firstName: 'Coach', lastName: 'Admin', email: 'coach@box.it', role: 'editor', enabled: true }),
@@ -32,7 +32,8 @@ describe('UsersListPage', () => {
     mockUsersService.deleteUser.and.returnValue(Promise.resolve({ success: true }));
 
     mockRouter = jasmine.createSpyObj('Router', ['navigate']);
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
     const mockLoadingCtrl = jasmine.createSpyObj('LoadingController', ['create']);
     mockLoadingCtrl.create.and.returnValue(
       Promise.resolve({
@@ -52,7 +53,7 @@ describe('UsersListPage', () => {
         { provide: UsersService, useValue: mockUsersService },
         { provide: Router, useValue: mockRouter },
         { provide: NavController, useValue: jasmine.createSpyObj('NavController', ['navigateBack']) },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: LoadingController, useValue: mockLoadingCtrl },
         { provide: ToastController, useValue: mockToastCtrl },
       ],
@@ -86,14 +87,9 @@ describe('UsersListPage', () => {
     component.viewUserPrivileges(sampleUsers[1]);
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/users', 'u2', 'privilegies']);
 
-    let deleteHandler: (() => void) | undefined;
-    mockAlertCtrl.create.and.callFake(async (opts: any) => {
-      deleteHandler = opts.buttons[1].handler;
-      return { present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any;
-    });
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
 
     await component.confirmDeleteUser({ stopPropagation: jasmine.createSpy() } as any, sampleUsers[1]);
-    deleteHandler!();
     await new Promise((r) => setTimeout(r, 0));
     expect(mockUsersService.deleteUser).toHaveBeenCalledWith('u2');
   });

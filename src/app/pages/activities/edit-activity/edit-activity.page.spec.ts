@@ -5,6 +5,7 @@ import { UsersService } from 'src/app/services/users/users.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { ActivityModel } from 'src/app/models/activityModel';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 
 describe('EditActivityPage', () => {
   let component: EditActivityPage;
@@ -24,6 +25,7 @@ describe('EditActivityPage', () => {
       providers: [
         { provide: ActivityService, useValue: mockActivityService },
         { provide: UsersService, useValue: mockUsersService },
+        { provide: DialogService, useValue: jasmine.createSpyObj('DialogService', ['confirm', 'prompt', 'form']) },
         { provide: Router, useValue: { navigate: jasmine.createSpy('navigate') } },
         {
           provide: ActivatedRoute,

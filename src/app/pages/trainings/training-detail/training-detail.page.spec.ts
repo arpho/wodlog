@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AlertController,
   ModalController,
   NavController,
   ToastController,
   provideIonicAngular,
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { TrainingDetailPage } from './training-detail.page';
 import { TrainingService } from 'src/app/services/training/training.service';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -19,7 +19,7 @@ describe('TrainingDetailPage', () => {
   let mockTrainingService: jasmine.SpyObj<TrainingService>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockModalCtrl: jasmine.SpyObj<ModalController>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
   let mockToastCtrl: jasmine.SpyObj<ToastController>;
   let unsubscribeSpy: jasmine.Spy;
 
@@ -53,7 +53,7 @@ describe('TrainingDetailPage', () => {
     );
 
     mockModalCtrl = jasmine.createSpyObj('ModalController', ['create']);
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm', 'prompt']);
     mockToastCtrl = jasmine.createSpyObj('ToastController', ['create']);
     mockToastCtrl.create.and.returnValue(
       Promise.resolve({ present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any)
@@ -78,7 +78,7 @@ describe('TrainingDetailPage', () => {
           },
         },
         { provide: ModalController, useValue: mockModalCtrl },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: ToastController, useValue: mockToastCtrl },
       ],
     }).compileComponents();
@@ -158,14 +158,7 @@ describe('TrainingDetailPage', () => {
           .and.returnValue(Promise.resolve({ data: { id: 's1' }, role: 'delete' })),
       } as any)
     );
-    mockAlertCtrl.create.and.returnValue(
-      Promise.resolve({
-        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-        onDidDismiss: jasmine
-          .createSpy('onDidDismiss')
-          .and.returnValue(Promise.resolve({ role: 'destructive' })),
-      } as any)
-    );
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
 
     await component.openSessionModal(sampleSkill.sessions[0]);
     expect(mockTrainingService.deleteSession).toHaveBeenCalledWith('user-1', 'corsa', 's1');
@@ -173,14 +166,7 @@ describe('TrainingDetailPage', () => {
 
   it('should rename skill from detail header', async () => {
     mockTrainingService.renameSkill.and.returnValue(Promise.resolve());
-    mockAlertCtrl.create.and.returnValue(
-      Promise.resolve({
-        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-        onDidDismiss: jasmine
-          .createSpy('onDidDismiss')
-          .and.returnValue(Promise.resolve({ role: 'confirm', data: { values: { name: 'Running' } } })),
-      } as any)
-    );
+    mockDialogService.prompt.and.returnValue(Promise.resolve('Running'));
 
     await component.renameSkill();
     expect(mockTrainingService.renameSkill).toHaveBeenCalledWith('user-1', 'corsa', 'Running');

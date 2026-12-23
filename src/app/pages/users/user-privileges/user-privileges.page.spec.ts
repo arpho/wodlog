@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AlertController,
   LoadingController,
   NavController,
   ToastController,
   provideIonicAngular,
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { Functions } from '@angular/fire/functions';
 import { UserPrivilegesPage } from './user-privileges.page';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -17,7 +17,7 @@ describe('UserPrivilegesPage', () => {
   let fixture: ComponentFixture<UserPrivilegesPage>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockRouter: jasmine.SpyObj<Router>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
 
   const targetUser = new UserModel({
     key: 'u2',
@@ -35,7 +35,8 @@ describe('UserPrivilegesPage', () => {
     mockUsersService.deleteUser.and.returnValue(Promise.resolve({ success: true }));
 
     mockRouter = jasmine.createSpyObj('Router', ['navigate']);
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
     const mockLoadingCtrl = jasmine.createSpyObj('LoadingController', ['create']);
     mockLoadingCtrl.create.and.returnValue(
       Promise.resolve({
@@ -57,7 +58,7 @@ describe('UserPrivilegesPage', () => {
         { provide: NavController, useValue: jasmine.createSpyObj('NavController', ['navigateBack']) },
         { provide: UsersService, useValue: mockUsersService },
         { provide: Functions, useValue: {} },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: LoadingController, useValue: mockLoadingCtrl },
         { provide: ToastController, useValue: mockToastCtrl },
       ],
@@ -78,14 +79,9 @@ describe('UserPrivilegesPage', () => {
   });
 
   it('should delete user on confirm and navigate back to /users', async () => {
-    let deleteHandler: (() => void) | undefined;
-    mockAlertCtrl.create.and.callFake(async (opts: any) => {
-      deleteHandler = opts.buttons[1].handler;
-      return { present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any;
-    });
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
 
     await component.confirmDeleteUser();
-    deleteHandler!();
     await new Promise((r) => setTimeout(r, 0));
 
     expect(mockUsersService.deleteUser).toHaveBeenCalledWith('u2');

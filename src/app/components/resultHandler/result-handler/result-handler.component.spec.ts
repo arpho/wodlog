@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResultHandlerComponent } from './result-handler.component';
 import { ResultsService } from 'src/app/services/results/results.service';
 import { UsersService } from 'src/app/services/users/users.service';
-import { AlertController, ToastController, ModalController, provideIonicAngular } from '@ionic/angular/standalone';
+import { ToastController, ModalController, provideIonicAngular } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { ResultsModel } from 'src/app/models/results';
@@ -12,7 +13,7 @@ describe('ResultHandlerComponent', () => {
   let fixture: ComponentFixture<ResultHandlerComponent>;
   let mockResultsService: jasmine.SpyObj<ResultsService>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
   let mockModalCtrl: jasmine.SpyObj<ModalController>;
   let mockToastCtrl: jasmine.SpyObj<ToastController>;
   let mockRouter: jasmine.SpyObj<Router>;
@@ -26,14 +27,8 @@ describe('ResultHandlerComponent', () => {
     mockUsersService = jasmine.createSpyObj('UsersService', ['getLoggedUser']);
     mockUsersService.getLoggedUser.and.returnValue(Promise.resolve({ key: 'test' } as any));
 
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
-    mockAlertCtrl.create.and.returnValue(
-      Promise.resolve({
-        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-        dismiss: jasmine.createSpy('dismiss').and.returnValue(Promise.resolve(true)),
-        onDidDismiss: jasmine.createSpy('onDidDismiss').and.returnValue(Promise.resolve({ role: 'cancel' })),
-      } as any)
-    );
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
 
     mockModalCtrl = jasmine.createSpyObj('ModalController', ['create']);
     mockToastCtrl = jasmine.createSpyObj('ToastController', ['create']);
@@ -48,7 +43,7 @@ describe('ResultHandlerComponent', () => {
         provideIonicAngular(),
         { provide: ResultsService, useValue: mockResultsService },
         { provide: UsersService, useValue: mockUsersService },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: ToastController, useValue: mockToastCtrl },
         { provide: ModalController, useValue: mockModalCtrl },
         { provide: Router, useValue: mockRouter },
@@ -76,7 +71,7 @@ describe('ResultHandlerComponent', () => {
     component.ask4newResult = true;
     await component.ngOnChanges({});
     await component.ngOnChanges({});
-    expect(mockAlertCtrl.create).toHaveBeenCalledTimes(1);
+    expect(mockDialogService.confirm).toHaveBeenCalledTimes(1);
   });
 
   it('should create and update WOD results through modal', async () => {

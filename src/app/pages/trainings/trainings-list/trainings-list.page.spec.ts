@@ -2,11 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
   ActionSheetController,
-  AlertController,
   ModalController,
   ToastController,
   provideIonicAngular,
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { TrainingsListPage } from './trainings-list.page';
 import { TrainingService } from 'src/app/services/training/training.service';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -20,7 +20,7 @@ describe('TrainingsListPage', () => {
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockRouter: jasmine.SpyObj<Router>;
   let mockModalCtrl: jasmine.SpyObj<ModalController>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
   let mockToastCtrl: jasmine.SpyObj<ToastController>;
   let unsubscribeSpy: jasmine.Spy;
 
@@ -66,7 +66,7 @@ describe('TrainingsListPage', () => {
 
     mockRouter = jasmine.createSpyObj('Router', ['navigate']);
     mockModalCtrl = jasmine.createSpyObj('ModalController', ['create']);
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm', 'prompt']);
     mockToastCtrl = jasmine.createSpyObj('ToastController', ['create']);
     mockToastCtrl.create.and.returnValue(
       Promise.resolve({ present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any)
@@ -80,7 +80,7 @@ describe('TrainingsListPage', () => {
         { provide: UsersService, useValue: mockUsersService },
         { provide: Router, useValue: mockRouter },
         { provide: ModalController, useValue: mockModalCtrl },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: ActionSheetController, useValue: jasmine.createSpyObj('ActionSheetController', ['create']) },
         { provide: ToastController, useValue: mockToastCtrl },
       ],
@@ -154,15 +154,8 @@ describe('TrainingsListPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Nessun allenamento configurato');
   });
 
-  it('should create a new skill via alert dialog', async () => {
-    mockAlertCtrl.create.and.returnValue(
-      Promise.resolve({
-        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-        onDidDismiss: jasmine
-          .createSpy('onDidDismiss')
-          .and.returnValue(Promise.resolve({ role: 'confirm', data: { values: { name: 'Rematore' } } })),
-      } as any)
-    );
+  it('should create a new skill via dialog prompt', async () => {
+    mockDialogService.prompt.and.returnValue(Promise.resolve('Rematore'));
 
     await component.createSkill();
     expect(mockTrainingService.createSkill).toHaveBeenCalledWith('user-1', 'Rematore');
@@ -182,28 +175,14 @@ describe('TrainingsListPage', () => {
     await component.openActions({ stopPropagation: jasmine.createSpy() } as any, sampleSkills[1]);
 
     // Rename
-    mockAlertCtrl.create.and.returnValue(
-      Promise.resolve({
-        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-        onDidDismiss: jasmine
-          .createSpy('onDidDismiss')
-          .and.returnValue(Promise.resolve({ role: 'confirm', data: { values: { name: 'Corsa Outdoor' } } })),
-      } as any)
-    );
+    mockDialogService.prompt.and.returnValue(Promise.resolve('Corsa Outdoor'));
     const renameBtn = capturedButtons.find((b) => b.text === 'Rinomina');
     renameBtn.handler();
     await new Promise((r) => setTimeout(r, 0));
     expect(mockTrainingService.renameSkill).toHaveBeenCalledWith('user-1', 'corsa', 'Corsa Outdoor');
 
     // Delete
-    mockAlertCtrl.create.and.returnValue(
-      Promise.resolve({
-        present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-        onDidDismiss: jasmine
-          .createSpy('onDidDismiss')
-          .and.returnValue(Promise.resolve({ role: 'destructive' })),
-      } as any)
-    );
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
     const deleteBtn = capturedButtons.find((b) => b.text === 'Elimina');
     deleteBtn.handler();
     await new Promise((r) => setTimeout(r, 0));

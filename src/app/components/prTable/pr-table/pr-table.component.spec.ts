@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AlertController, ToastController } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular/standalone';
 import { PrTableComponent } from './pr-table.component';
 import { ActivityService } from 'src/app/services/activity/activity.service';
 import { UsersService } from 'src/app/services/users/users.service';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { ActivityModel } from 'src/app/models/activityModel';
 
 describe('PrTableComponent', () => {
@@ -13,8 +14,7 @@ describe('PrTableComponent', () => {
   let mockActivityService: jasmine.SpyObj<ActivityService>;
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockToastCtrl: jasmine.SpyObj<ToastController>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
-  let mockAlert: { present: jasmine.Spy; onDidDismiss: jasmine.Spy };
+  let mockDialogService: jasmine.SpyObj<DialogService>;
 
   beforeEach(async () => {
     mockRouter = jasmine.createSpyObj('Router', ['navigateByUrl']);
@@ -29,12 +29,8 @@ describe('PrTableComponent', () => {
       Promise.resolve({ present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any)
     );
 
-    mockAlert = {
-      present: jasmine.createSpy('present').and.returnValue(Promise.resolve()),
-      onDidDismiss: jasmine.createSpy('onDidDismiss').and.returnValue(Promise.resolve({ role: 'cancel' })),
-    };
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
-    mockAlertCtrl.create.and.returnValue(Promise.resolve(mockAlert as any));
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
 
     await TestBed.configureTestingModule({
       imports: [PrTableComponent],
@@ -43,7 +39,7 @@ describe('PrTableComponent', () => {
         { provide: ActivityService, useValue: mockActivityService },
         { provide: UsersService, useValue: mockUsersService },
         { provide: ToastController, useValue: mockToastCtrl },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
       ],
     }).compileComponents();
 
@@ -61,7 +57,7 @@ describe('PrTableComponent', () => {
       prList: [{ id: 1, prestazione: 120, date: 1000, unity: ' Kg ' }],
     }).setKey('act-1');
 
-    mockAlert.onDidDismiss.and.returnValue(Promise.resolve({ role: 'confirm' }));
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
 
     component.selectedActivity = activity;
     component.addPr(activity);
@@ -70,8 +66,7 @@ describe('PrTableComponent', () => {
     await component.savePr();
 
     expect(mockActivityService.update).toHaveBeenCalledWith('user-1', activity);
-    expect(mockAlertCtrl.create).toHaveBeenCalled();
-    expect(mockAlert.present).toHaveBeenCalled();
+    expect(mockDialogService.confirm).toHaveBeenCalled();
     expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/edit-activity?activityKey=act-1');
   });
 
@@ -82,7 +77,7 @@ describe('PrTableComponent', () => {
       prList: [{ id: 1, prestazione: 120, date: 1000, unity: ' Kg ' }],
     }).setKey('act-1');
 
-    mockAlert.onDidDismiss.and.returnValue(Promise.resolve({ role: 'cancel' }));
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
 
     component.selectedActivity = activity;
     component.addPr(activity);
@@ -90,7 +85,7 @@ describe('PrTableComponent', () => {
 
     await component.savePr();
 
-    expect(mockAlertCtrl.create).toHaveBeenCalled();
+    expect(mockDialogService.confirm).toHaveBeenCalled();
     expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
   });
 
@@ -106,7 +101,7 @@ describe('PrTableComponent', () => {
       resolveCelebration = resolve;
     });
     spyOn(component, 'triggerCelebration').and.returnValue(celebrationPromise);
-    mockAlert.onDidDismiss.and.returnValue(Promise.resolve({ role: 'confirm' }));
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
 
     component.selectedActivity = activity;
     component.addPr(activity);
@@ -117,12 +112,12 @@ describe('PrTableComponent', () => {
     await Promise.resolve();
 
     expect(component.triggerCelebration).toHaveBeenCalled();
-    expect(mockAlertCtrl.create).not.toHaveBeenCalled();
+    expect(mockDialogService.confirm).not.toHaveBeenCalled();
 
     resolveCelebration();
     await savePromise;
 
-    expect(mockAlertCtrl.create).toHaveBeenCalled();
+    expect(mockDialogService.confirm).toHaveBeenCalled();
     expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/edit-activity?activityKey=act-2');
   });
 
@@ -136,7 +131,7 @@ describe('PrTableComponent', () => {
     expect(component.prList.filter(component.filter).map((a) => a.key)).toEqual(['a1']);
 
     mockActivityService.delete.and.returnValue(Promise.resolve());
-    spyOn(window, 'confirm').and.returnValue(true);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
     await component.deletePr(squat);
     await new Promise((r) => setTimeout(r, 0));
     expect(mockActivityService.delete).toHaveBeenCalledWith('user-1', squat);

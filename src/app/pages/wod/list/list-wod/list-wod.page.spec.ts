@@ -8,7 +8,8 @@ import { UsersService } from 'src/app/services/users/users.service';
 import { ResultsService } from 'src/app/services/results/results.service';
 import { ThemeService } from 'src/app/services/theme/theme.service';
 import { signal } from '@angular/core';
-import { AlertController, ModalController, ToastController, provideIonicAngular } from '@ionic/angular/standalone';
+import { ModalController, ToastController, provideIonicAngular } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { WodModel } from 'src/app/models/wod';
 import { UserModel } from 'src/app/models/userModel';
 
@@ -20,7 +21,7 @@ describe('ListWodPage', () => {
   let mockUsersService: jasmine.SpyObj<UsersService>;
   let mockResultsService: jasmine.SpyObj<ResultsService>;
   let mockRouter: jasmine.SpyObj<Router>;
-  let mockAlertCtrl: jasmine.SpyObj<AlertController>;
+  let mockDialogService: jasmine.SpyObj<DialogService>;
   let mockModalCtrl: jasmine.SpyObj<ModalController>;
   let mockToastCtrl: jasmine.SpyObj<ToastController>;
   let unsubscribeSpy: jasmine.Spy;
@@ -49,7 +50,8 @@ describe('ListWodPage', () => {
     mockResultsService.getResult.and.returnValue(Promise.resolve([]));
 
     mockRouter = jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl']);
-    mockAlertCtrl = jasmine.createSpyObj('AlertController', ['create']);
+    mockDialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+    mockDialogService.confirm.and.returnValue(Promise.resolve(false));
     mockModalCtrl = jasmine.createSpyObj('ModalController', ['create']);
 
     await TestBed.configureTestingModule({
@@ -63,7 +65,7 @@ describe('ListWodPage', () => {
         { provide: UsersService, useValue: mockUsersService },
         { provide: ResultsService, useValue: mockResultsService },
         { provide: ThemeService, useValue: jasmine.createSpyObj('ThemeService', [], { currentTheme: signal('system') }) },
-        { provide: AlertController, useValue: mockAlertCtrl },
+        { provide: DialogService, useValue: mockDialogService },
         { provide: ModalController, useValue: mockModalCtrl },
         { provide: ToastController, useValue: mockToastCtrl },
       ],
@@ -136,13 +138,8 @@ describe('ListWodPage', () => {
     expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/edit-wod?wodKey=w1');
 
     // Delete WOD
-    let deleteHandler: (() => void) | undefined;
-    mockAlertCtrl.create.and.callFake(async (opts: any) => {
-      deleteHandler = opts.buttons[1].handler;
-      return { present: jasmine.createSpy('present').and.returnValue(Promise.resolve()) } as any;
-    });
+    mockDialogService.confirm.and.returnValue(Promise.resolve(true));
     await component.deleteWod(ownWod);
-    deleteHandler!();
     expect(mockWodService.deleteWod).toHaveBeenCalledWith(ownWod);
 
     // Rate WOD

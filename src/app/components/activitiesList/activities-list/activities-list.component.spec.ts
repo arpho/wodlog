@@ -3,6 +3,7 @@ import { ActivitiesListComponent } from './activities-list.component';
 import { ActivityService } from 'src/app/services/activity/activity.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { Router } from '@angular/router';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 
 describe('ActivitiesListComponent', () => {
   let component: ActivitiesListComponent;
@@ -21,6 +22,7 @@ describe('ActivitiesListComponent', () => {
       providers: [
         { provide: ActivityService, useValue: mockActivityService },
         { provide: UsersService, useValue: mockUsersService },
+        { provide: DialogService, useValue: jasmine.createSpyObj('DialogService', ['confirm', 'prompt', 'form']) },
         { provide: Router, useValue: { navigate: jasmine.createSpy('navigate') } }
       ]
     }).compileComponents();
