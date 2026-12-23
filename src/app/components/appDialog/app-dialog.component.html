@@ -1,0 +1,53 @@
+<div class="dialog-surface" role="dialog" aria-modal="true" [attr.aria-label]="title">
+  <div class="dialog-handle" aria-hidden="true"></div>
+
+  <div class="dialog-icon-badge" [ngClass]="'tone-' + tone" aria-hidden="true">
+    <ion-icon [name]="resolvedIcon()"></ion-icon>
+  </div>
+
+  @if (title) {
+    <h2 class="dialog-title">{{ title }}</h2>
+  }
+
+  @if (message) {
+    <p class="dialog-message">{{ message }}</p>
+  }
+
+  @if (fields.length > 0) {
+    <div class="dialog-fields">
+      @for (field of fields; track field.name) {
+        <label class="dialog-field" [class.half]="field.half">
+          <span class="dialog-field-label">{{ field.label }}</span>
+          <input
+            class="dialog-input"
+            [type]="field.type"
+            [placeholder]="field.placeholder || ''"
+            [value]="values()[field.name] || ''"
+            [attr.min]="field.min ?? null"
+            [attr.max]="field.max ?? null"
+            [attr.step]="field.step ?? null"
+            (input)="onFieldInput(field.name, $event)"
+            (keydown)="onKeyDown($event)"
+          />
+        </label>
+      }
+    </div>
+  }
+
+  <div class="dialog-actions">
+    @if (cancelText) {
+      <button type="button" class="dialog-btn btn-cancel" (click)="cancel()">
+        {{ cancelText }}
+      </button>
+    }
+    <button
+      type="button"
+      class="dialog-btn btn-confirm"
+      [ngClass]="'tone-' + tone"
+      [disabled]="!canConfirm()"
+      (click)="confirm()"
+    >
+      {{ confirmText }}
+    </button>
+  </div>
+</div>
