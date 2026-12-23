@@ -16,7 +16,8 @@ import { IonContent,
   IonIcon,
    IonBreadcrumb,
   IonThumbnail, IonImg, IonButtons,
-  IonItemSliding, IonItemOptions, IonItemOption, IonSearchbar, IonChip, AlertController, ModalController, ToastController } from '@ionic/angular/standalone';
+  IonItemSliding, IonItemOptions, IonItemOption, IonSearchbar, IonChip, ModalController, ToastController } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { WodService } from 'src/app/services/wod/wod.service';
 import { WodLibraryService } from 'src/app/services/wod-library/wod-library.service';
 import { addIcons } from 'ionicons';
@@ -117,24 +118,17 @@ title="";
   }
 
   async deleteWod(wod: WodModel) {
-    const alert = await this.alertCtrl.create({
-      header: 'Conferma',
+    const confirmed = await this.dialogService.confirm({
+      title: 'Elimina WOD',
       message: `Sei sicuro di voler eliminare il WOD "${wod.title}"?`,
-      buttons: [
-        {
-          text: 'Annulla',
-          role: 'cancel'
-        },
-        {
-          text: 'Elimina',
-          role: 'destructive',
-          handler: () => {
-            this.service.deleteWod(wod);
-          }
-        }
-      ]
+      tone: 'danger',
+      icon: 'trash-outline',
+      confirmText: 'Elimina',
+      cancelText: 'Annulla',
     });
-    await alert.present();
+    if (confirmed) {
+      this.service.deleteWod(wod);
+    }
   }
 
   async rateWod(wod: WodModel) {
@@ -210,7 +204,7 @@ title="";
     );
   });
 
-  constructor(private service: WodService, private router: Router, private resultService:ResultsService, private users:UsersService, private alertCtrl: AlertController, private modalCtrl: ModalController) {
+  constructor(private service: WodService, private router: Router, private resultService:ResultsService, private users:UsersService, private dialogService: DialogService, private modalCtrl: ModalController) {
     addIcons({ add, trash, create, clipboard, star, bookmarkOutline });
   }
 

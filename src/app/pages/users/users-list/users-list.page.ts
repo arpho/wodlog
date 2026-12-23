@@ -27,10 +27,10 @@ import {
   IonIcon,
   IonSpinner,
   IonButton,
-  AlertController,
   LoadingController,
   ToastController
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { addIcons } from 'ionicons';
 import { searchOutline, peopleOutline, shieldCheckmarkOutline, alertCircleOutline, eyeOutline, trashOutline } from 'ionicons/icons';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -69,7 +69,7 @@ import { UserMenuComponent } from 'src/app/components/userMenu/user-menu.compone
 export class UsersListPage {
   private usersService = inject(UsersService);
   private router = inject(Router);
-  private alertCtrl = inject(AlertController);
+  private dialogService = inject(DialogService);
   private loadingCtrl = inject(LoadingController);
   private toastCtrl = inject(ToastController);
 
@@ -121,27 +121,18 @@ export class UsersListPage {
   async confirmDeleteUser(event: Event, athlete: UserModel) {
     event.stopPropagation();
 
-    const alert = await this.alertCtrl.create({
-      header: 'Conferma Eliminazione',
-      message: `Sei sicuro di voler eliminare definitivamente l'atleta "${athlete.firstName} ${athlete.lastName}" (${athlete.email})? Questa azione non può essere annullata.`,
-      buttons: [
-        {
-          text: 'Annulla',
-          role: 'cancel',
-          cssClass: 'secondary'
-        },
-        {
-          text: 'Elimina',
-          role: 'destructive',
-          cssClass: 'danger',
-          handler: () => {
-            this.deleteUser(athlete);
-          }
-        }
-      ]
+    const confirmed = await this.dialogService.confirm({
+      title: 'Elimina atleta',
+      message: `Sei sicuro di voler eliminare definitivamente "${athlete.firstName} ${athlete.lastName}" (${athlete.email})? Questa azione non può essere annullata.`,
+      tone: 'danger',
+      icon: 'trash-outline',
+      confirmText: 'Elimina',
+      cancelText: 'Annulla',
     });
 
-    await alert.present();
+    if (confirmed) {
+      await this.deleteUser(athlete);
+    }
   }
 
   async deleteUser(athlete: UserModel) {

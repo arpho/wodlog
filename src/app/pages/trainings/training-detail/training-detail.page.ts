@@ -10,7 +10,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AlertController,
   IonBackButton,
   IonBadge,
   IonButton,
@@ -40,6 +39,7 @@ import { TrainingSessionModalComponent } from 'src/app/components/trainingSessio
 import { TrainingSessionModel, TrainingSkillModel } from 'src/app/models/training';
 import { TrainingService } from 'src/app/services/training/training.service';
 import { UsersService } from 'src/app/services/users/users.service';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 
 @Component({
   selector: 'app-training-detail',
@@ -70,7 +70,7 @@ export class TrainingDetailPage implements OnInit {
   private readonly usersService = inject(UsersService);
   private readonly trainingService = inject(TrainingService);
   private readonly modalCtrl = inject(ModalController);
-  private readonly alertCtrl = inject(AlertController);
+  private readonly dialogService = inject(DialogService);
   private readonly toastCtrl = inject(ToastController);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -196,26 +196,18 @@ export class TrainingDetailPage implements OnInit {
     const current = this.skill();
     if (!current) return;
 
-    const alert = await this.alertCtrl.create({
-      header: 'Rinomina allenamento',
-      inputs: [
-        {
-          name: 'name',
-          type: 'text',
-          value: current.name,
-          placeholder: 'Nome allenamento',
-        },
-      ],
-      buttons: [
-        { text: 'Annulla', role: 'cancel' },
-        { text: 'Salva', role: 'confirm' },
-      ],
+    const newName = await this.dialogService.prompt({
+      title: 'Rinomina allenamento',
+      label: 'Nuovo nome',
+      placeholder: 'Nome allenamento',
+      value: current.name,
+      tone: 'primary',
+      icon: 'create-outline',
+      confirmText: 'Salva',
+      cancelText: 'Annulla',
     });
-    await alert.present();
 
-    const { data, role } = await alert.onDidDismiss();
-    const newName = data?.values?.name?.trim();
-    if (role === 'confirm' && newName && newName !== current.name && this.userKey()) {
+    if (newName && newName !== current.name && this.userKey()) {
       try {
         await this.trainingService.renameSkill(this.userKey(), current.key, newName);
         await this.showToast('Nome aggiornato', 'success');
@@ -230,18 +222,16 @@ export class TrainingDetailPage implements OnInit {
     const current = this.skill();
     if (!current) return;
 
-    const alert = await this.alertCtrl.create({
-      header: 'Elimina sessione',
+    const confirmed = await this.dialogService.confirm({
+      title: 'Elimina sessione',
       message: 'Vuoi eliminare definitivamente questa sessione?',
-      buttons: [
-        { text: 'Annulla', role: 'cancel' },
-        { text: 'Elimina', role: 'destructive' },
-      ],
+      tone: 'danger',
+      icon: 'trash-outline',
+      confirmText: 'Elimina',
+      cancelText: 'Annulla',
     });
-    await alert.present();
 
-    const { role } = await alert.onDidDismiss();
-    if (role === 'destructive' && this.userKey()) {
+    if (confirmed && this.userKey()) {
       try {
         await this.trainingService.deleteSession(this.userKey(), current.key, sessionId);
         await this.showToast('Sessione eliminata', 'success');

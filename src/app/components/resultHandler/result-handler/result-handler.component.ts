@@ -18,7 +18,8 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-  ToastController, IonButton, IonIcon, AlertController, ModalController } from '@ionic/angular/standalone';
+  ToastController, IonButton, IonIcon, ModalController } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { user } from '@angular/fire/auth';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -101,7 +102,7 @@ return this.Result()? this.Result().result:"no result";
 
   constructor(
     private service: ResultsService,
-    private alertCtrl: AlertController,
+    private dialogService: DialogService,
     private modalCtrl: ModalController,
     private toaster: ToastController,
     private users: UsersService,
@@ -153,34 +154,15 @@ return this.Result()? this.Result().result:"no result";
       this.askedForWodKey = currentWodKey;
       this.ask4newResult = false;
 
-      const alert = await this.alertCtrl.create({
-        header: 'Nuovo risultato',
-        message: 'Vuoi aggiungere un nuovo risultato?',
-        buttons: [
-          {
-            text: 'No',
-            role: 'cancel',
-            cssClass: 'secondary',
-            handler: () => {
-              console.log('Confirm Cancel');
-              alert.dismiss(null, 'cancel');
-              return false;
-            },
-          },
-          {
-            text: 'Si',
-            role: 'confirm',
-            handler: () => {
-              console.log('Confirm Ok');
-              alert.dismiss(null, 'confirm');
-              return false;
-            },
-          },
-        ],
+      const confirmed = await this.dialogService.confirm({
+        title: 'Nuovo risultato',
+        message: 'Vuoi aggiungere un nuovo risultato per questo WOD?',
+        tone: 'primary',
+        icon: 'clipboard-outline',
+        confirmText: 'Aggiungi',
+        cancelText: 'Più tardi',
       });
-      await alert.present();
-      const { role } = await alert.onDidDismiss();
-      if (role === 'confirm') {
+      if (confirmed) {
         this.setResult();
       }
     }

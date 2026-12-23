@@ -10,7 +10,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AlertController,
   IonBackButton,
   IonBadge,
   IonButton,
@@ -49,6 +48,7 @@ import { triggerPrCelebration } from 'src/app/models/Pr';
 import { UserModel } from 'src/app/models/userModel';
 import { UsersService } from 'src/app/services/users/users.service';
 import { WodLibraryService } from 'src/app/services/wod-library/wod-library.service';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 
 @Component({
   selector: 'app-wod-library-detail',
@@ -78,7 +78,7 @@ export class WodLibraryDetailPage implements OnInit {
   private readonly usersService = inject(UsersService);
   private readonly wodLibraryService = inject(WodLibraryService);
   private readonly modalCtrl = inject(ModalController);
-  private readonly alertCtrl = inject(AlertController);
+  private readonly dialogService = inject(DialogService);
   private readonly toastCtrl = inject(ToastController);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -282,23 +282,19 @@ export class WodLibraryDetailPage implements OnInit {
     const uid = this.loggedUser().key;
     if (!current || !uid || !this.canEditWod()) return;
 
-    const alert = await this.alertCtrl.create({
-      header: 'Elimina WOD',
+    const confirmed = await this.dialogService.confirm({
+      title: 'Elimina WOD',
       message: current.isCanonical
         ? `Eliminare il WOD canonico "${current.title}" per tutti gli utenti?`
         : `Eliminare "${current.title}" dalla tua libreria?`,
-      buttons: [
-        { text: 'Annulla', role: 'cancel' },
-        {
-          text: 'Elimina',
-          role: 'destructive',
-          handler: () => {
-            void this.deleteWod(current, uid);
-          },
-        },
-      ],
+      tone: 'danger',
+      icon: 'trash-outline',
+      confirmText: 'Elimina',
+      cancelText: 'Annulla',
     });
-    await alert.present();
+    if (confirmed) {
+      await this.deleteWod(current, uid);
+    }
   }
 
   private async deleteWod(wod: LibraryWodModel, uid: string): Promise<void> {
@@ -385,26 +381,19 @@ export class WodLibraryDetailPage implements OnInit {
     wod: LibraryWodModel,
     result: LibraryWodResultModel
   ): Promise<void> {
-    const alert = await this.alertCtrl.create({
-      header: 'Aggiorna i tuoi PR?',
+    const confirmed = await this.dialogService.confirm({
+      title: 'Aggiorna i tuoi PR?',
       message: `Vuoi salvare il risultato (${result.result}) anche nella sezione "I miei PR" per "${wod.title}"?`,
-      buttons: [
-        {
-          text: 'Solo in libreria',
-          role: 'cancel',
-          handler: () => {
-            void this.showToast('Risultato salvato nella libreria.', 'success');
-          },
-        },
-        {
-          text: 'Sì, salva nei PR',
-          handler: () => {
-            void this.performPrSync(uid, wod, result);
-          },
-        },
-      ],
+      tone: 'warning',
+      icon: 'trophy-outline',
+      confirmText: 'Sì, salva nei PR',
+      cancelText: 'Solo in libreria',
     });
-    await alert.present();
+    if (confirmed) {
+      await this.performPrSync(uid, wod, result);
+    } else {
+      await this.showToast('Risultato salvato nella libreria.', 'success');
+    }
   }
 
   private async performPrSync(

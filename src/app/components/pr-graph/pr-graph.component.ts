@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ElementRef, ViewChild, AfterViewInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { PrModel } from 'src/app/models/Pr';
 import { Chart, registerables } from 'chart.js';
-import { AlertController } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 
 Chart.register(...registerables);
 
@@ -21,7 +21,7 @@ export class PrGraphComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
 
   chart: Chart | null = null;
 
-  constructor(private alertCtrl: AlertController) { }
+  constructor(private dialogService: DialogService) { }
 
   ngOnInit() {
     console.log("pr list", this.prList);
@@ -44,122 +44,100 @@ export class PrGraphComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
     }
   }
 
-  makeAlert4kg(pr: PrModel, title: string) {
-    return this.alertCtrl.create({
-      header: title,
-      inputs: [
-        {
-          name: 'prestazione',
-          placeholder: 'massimale',
-          type: 'number',
-          label: 'prestazione',
-          value: pr.prestazione,
-        },
-        {
-          name: 'data',
-          placeholder: 'data',
-          type: 'date',
-          value: new Date(pr.date).toISOString().split('T')[0],
-        },
-        {
-          name: 'note',
-          type: 'text',
-          value: pr.note,
-        },
-      ],
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          cssClass: 'secondary',
-        },
-        {
-          text: 'Ok',
-          handler: (data: {
-            prestazione: number;
-            note: string;
-            data: string | number | Date;
-          }) => {
-            pr.prestazione = data.prestazione;
-            pr.note = data.note;
-            pr.unity = ' Kg ';
-            pr.date = new Date(data.data).getTime();
-            if (!this.prList.includes(pr)) {
-              this.prList = [...this.prList, pr];
-            } else {
-              this.prList = [...this.prList];
-            }
-            this.editedPrList.emit(this.prList);
-            this.initChart();
-          },
-        },
-      ],
-    });
-  }
+  async editPrDialog(pr: PrModel, title: string): Promise<void> {
+    const isKg = this.unity.includes('Kg');
+    const dateValue = new Date(pr.date).toISOString().split('T')[0];
 
-  makeAlert4sec(pr: PrModel, title: string) {
-    return this.alertCtrl.create({
-      header: title,
-      inputs: [
-        {
-          name: 'minuti',
-          placeholder: 'minuti',
-          type: 'number',
-          value: Math.floor(Number(pr.prestazione) / 60),
-        },
-        {
-          name: 'secondi',
-          type: 'number',
-          placeholder: 'secondi',
-          value: Number(pr.prestazione) % 60,
-        },
-        {
-          placeholder: 'data',
-          name: 'data',
-          type: 'date',
-          value: new Date(pr.date).toISOString().split('T')[0],
-        },
-        {
-          name: 'note',
-          type: 'text',
-          value: pr.note,
-        },
-      ],
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          cssClass: 'secondary',
-        },
-        {
-          text: 'Ok',
-          handler: (data: {
-            minuti: number;
-            secondi: number;
-            note: string;
-            data: string | number | Date;
-          }) => {
-            pr.prestazione = Number(data.minuti) * 60 + Number(data.secondi);
-            pr.note = data.note;
-            pr.unity = ' sec ';
-            pr.date = new Date(data.data).getTime();
-            if (!this.prList.includes(pr)) {
-              this.prList = [...this.prList, pr];
-            } else {
-              this.prList = [...this.prList];
-            }
-            this.editedPrList.emit(this.prList);
-            this.initChart();
-          },
-        },
-      ],
+    const data = await this.dialogService.form({
+      title,
+      tone: 'primary',
+      icon: 'trophy-outline',
+      confirmText: 'Salva',
+      cancelText: 'Annulla',
+      fields: isKg
+        ? [
+            {
+              name: 'prestazione',
+              label: 'Massimale (Kg)',
+              type: 'number',
+              placeholder: 'Es. 100',
+              value: Number(pr.prestazione),
+              required: true,
+              min: 0,
+              step: '0.5',
+            },
+            {
+              name: 'data',
+              label: 'Data',
+              type: 'date',
+              value: dateValue,
+              required: true,
+            },
+            {
+              name: 'note',
+              label: 'Note',
+              type: 'text',
+              placeholder: 'Note opzionali...',
+              value: pr.note || '',
+            },
+          ]
+        : [
+            {
+              name: 'minuti',
+              label: 'Minuti',
+              type: 'number',
+              placeholder: '0',
+              value: Math.floor(Number(pr.prestazione) / 60),
+              required: true,
+              half: true,
+              min: 0,
+            },
+            {
+              name: 'secondi',
+              label: 'Secondi',
+              type: 'number',
+              placeholder: '00',
+              value: Number(pr.prestazione) % 60,
+              required: true,
+              half: true,
+              min: 0,
+              max: 59,
+            },
+            {
+              name: 'data',
+              label: 'Data',
+              type: 'date',
+              value: dateValue,
+              required: true,
+            },
+            {
+              name: 'note',
+              label: 'Note',
+              type: 'text',
+              placeholder: 'Note opzionali...',
+              value: pr.note || '',
+            },
+          ],
     });
-  }
 
-  makeAlert(pr: PrModel, title: string) {
-    return this.unity.includes('Kg')
-      ? this.makeAlert4kg(pr, title)
-      : this.makeAlert4sec(pr, title);
+    if (!data) return;
+
+    if (isKg) {
+      pr.prestazione = Number(data['prestazione']);
+      pr.unity = ' Kg ';
+    } else {
+      pr.prestazione = Number(data['minuti'] || 0) * 60 + Number(data['secondi'] || 0);
+      pr.unity = ' sec ';
+    }
+    pr.note = data['note'] ?? '';
+    pr.date = new Date(data['data']).getTime();
+    if (!this.prList.includes(pr)) {
+      this.prList = [...this.prList, pr];
+    } else {
+      this.prList = [...this.prList];
+    }
+    this.editedPrList.emit(this.prList);
+    this.initChart();
   }
 
   initChart() {
@@ -215,8 +193,7 @@ export class PrGraphComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
             const index = elements[0].index;
             const pr = sortedPrs[index];
             if (pr) {
-              const alert = await this.makeAlert(pr, 'Modifica PR');
-              await alert.present();
+              await this.editPrDialog(pr, 'Modifica PR');
             }
           }
         },

@@ -27,9 +27,9 @@ import {
   IonCol,
   IonList,
   LoadingController,
-  ToastController,
-  AlertController
+  ToastController
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { addIcons } from 'ionicons';
 import { saveOutline, shieldOutline, checkmarkCircleOutline, lockOpenOutline, trashOutline } from 'ionicons/icons';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -91,7 +91,7 @@ export class UserPrivilegesPage implements OnInit {
   private functions = inject(Functions);
   private loadingCtrl = inject(LoadingController);
   private toastCtrl = inject(ToastController);
-  private alertCtrl = inject(AlertController);
+  private dialogService = inject(DialogService);
 
   constructor() {
     addIcons({
@@ -193,27 +193,18 @@ export class UserPrivilegesPage implements OnInit {
     const user = this.userProfile();
     if (!user || !this.canManageTarget()) return;
 
-    const alert = await this.alertCtrl.create({
-      header: 'Conferma Eliminazione',
-      message: `Sei sicuro di voler eliminare definitivamente l'utente "${user.firstName} ${user.lastName}" (${user.email})? Questa operazione rimuoverà l'account ed i dati associati e non potrà essere annullata.`,
-      buttons: [
-        {
-          text: 'Annulla',
-          role: 'cancel',
-          cssClass: 'secondary'
-        },
-        {
-          text: 'Elimina Utente',
-          role: 'destructive',
-          cssClass: 'danger',
-          handler: () => {
-            this.deleteUser();
-          }
-        }
-      ]
+    const confirmed = await this.dialogService.confirm({
+      title: 'Elimina utente',
+      message: `Sei sicuro di voler eliminare definitivamente "${user.firstName} ${user.lastName}" (${user.email})? Questa operazione rimuoverà l'account ed i dati associati e non potrà essere annullata.`,
+      tone: 'danger',
+      icon: 'trash-outline',
+      confirmText: 'Elimina Utente',
+      cancelText: 'Annulla',
     });
 
-    await alert.present();
+    if (confirmed) {
+      await this.deleteUser();
+    }
   }
 
   async deleteUser() {

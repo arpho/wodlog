@@ -2,7 +2,8 @@ import { update } from '@angular/fire/database';
 import { UsersService } from './../../../services/users/users.service';
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, inject } from '@angular/core';
 import { ActivityModel } from 'src/app/models/activityModel';
-import { AlertController, IonGrid, IonRow, IonCol, IonCard, IonButton, IonIcon, IonFabButton, IonFab, IonFabList, IonActionSheet,IonItem, IonItemSliding, IonItemOptions, IonItemOption,ToastController,IonSearchbar, SearchbarChangeEventDetail, IonModal, IonInput, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent } from "@ionic/angular/standalone";
+import { IonGrid, IonRow, IonCol, IonCard, IonButton, IonIcon, IonFabButton, IonFab, IonFabList, IonActionSheet,IonItem, IonItemSliding, IonItemOptions, IonItemOption,ToastController,IonSearchbar, SearchbarChangeEventDetail, IonModal, IonInput, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent } from "@ionic/angular/standalone";
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -49,7 +50,7 @@ import { PrModel, triggerPrCelebration } from 'src/app/models/Pr';
 export class PrTableComponent  implements OnInit,OnChanges {
 
   selectedActivity: ActivityModel = new ActivityModel();
-  private alertCtrl = inject(AlertController);
+  private dialogService = inject(DialogService);
   constructor(
     private router:Router,
     private service:ActivityService,
@@ -199,24 +200,15 @@ triggerCelebration(): Promise<void> {
 }
 
 private async askToViewPrDetail(activity: ActivityModel) {
-  const alert = await this.alertCtrl.create({
-    header: 'Dettaglio PR',
+  const confirmed = await this.dialogService.confirm({
+    title: 'Dettaglio PR',
     message: `Vuoi visualizzare il dettaglio di "${activity.descrizione}"?`,
-    buttons: [
-      {
-        text: 'No',
-        role: 'cancel',
-        cssClass: 'secondary',
-      },
-      {
-        text: 'Sì',
-        role: 'confirm',
-      },
-    ],
+    tone: 'warning',
+    icon: 'trophy-outline',
+    confirmText: 'Apri dettaglio',
+    cancelText: 'No',
   });
-  await alert.present();
-  const { role } = await alert.onDidDismiss();
-  if (role === 'confirm') {
+  if (confirmed) {
     this.editPr(activity);
   }
 }
@@ -266,10 +258,15 @@ async updateActivity(activity: ActivityModel): Promise<boolean> {
 
   async deletePr(activity: ActivityModel) {
 console.log("delete pr",activity);
-// Notice: We removed AlertController entirely to respect the user requirement. 
-// A confirm modal or native confirm could be used if needed, or simply delete directly (since there's a destructive action sheet option).
-// For now, I'll use window.confirm since AlertController is removed.
-if(window.confirm(`conferma eliminazione di ${activity.descrizione}?`)) {
+const confirmed = await this.dialogService.confirm({
+  title: 'Elimina PR',
+  message: `Sei sicuro di voler eliminare definitivamente "${activity.descrizione}" e tutto il suo storico?`,
+  tone: 'danger',
+  icon: 'trash-outline',
+  confirmText: 'Elimina',
+  cancelText: 'Annulla',
+});
+if (confirmed) {
     const loggedUser = await this.users.getLoggedUser()
     this.service.delete(loggedUser.key, activity).then(res=>{
         const toast = this.ToastController.create({

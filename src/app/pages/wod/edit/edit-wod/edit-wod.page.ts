@@ -9,10 +9,10 @@ import {
   IonTitle,
   IonToolbar,
   IonButton,
-  AlertController,
   IonBackButton,
   ToastController, IonButtons
 } from '@ionic/angular/standalone';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { UsersService } from 'src/app/services/users/users.service';
@@ -45,44 +45,38 @@ export class EditWodPage implements OnInit, OnDestroy {
   setResult = true
   async deleteWod(arg0: string) {
     console.log('delete wod', arg0);
-    const alert = this.alertCtrl.create({
-      header: 'Attenzione',
-      message: 'Sei sicuro di voler cancellare il Wod?',
-      buttons: [
-        {
-          text: 'Annulla',
-          role: 'cancel',
-        },
-        {
-          text: 'Si, cancellalo',
-          handler: () => {
-            this.wods
-              .deleteWod(this.Wod)
-              .then(() => {
-                this.toaster
-                  .create({
-                    message: 'Wod cancellato',
-                    duration: 2000,
-                  })
-                  .then((toast) => {
-                    toast.present();
-                  });
-              })
-              .catch((err) => {
-                this.toaster
-                  .create({
-                    message: 'Wod non cancellato',
-                    duration: 2000,
-                  })
-                  .then((toast) => {
-                    toast.present();
-                  });
-              });
-          },
-        },
-      ],
+    const confirmed = await this.dialogService.confirm({
+      title: 'Elimina WOD',
+      message: 'Sei sicuro di voler eliminare definitivamente questo WOD?',
+      tone: 'danger',
+      icon: 'trash-outline',
+      confirmText: 'Sì, elimina',
+      cancelText: 'Annulla',
     });
-    await alert.then((res) => res.present());
+    if (!confirmed) return;
+
+    this.wods
+      .deleteWod(this.Wod)
+      .then(() => {
+        this.toaster
+          .create({
+            message: 'Wod cancellato',
+            duration: 2000,
+          })
+          .then((toast) => {
+            toast.present();
+          });
+      })
+      .catch(() => {
+        this.toaster
+          .create({
+            message: 'Wod non cancellato',
+            duration: 2000,
+          })
+          .then((toast) => {
+            toast.present();
+          });
+      });
   }
   loggedUser: UserModel = new UserModel();
   updateWod(wod: WodModel) {
@@ -117,7 +111,7 @@ export class EditWodPage implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private users: UsersService,
     private wods: WodService,
-    private alertCtrl: AlertController,
+    private dialogService: DialogService,
     private toaster: ToastController
   ) { }
 

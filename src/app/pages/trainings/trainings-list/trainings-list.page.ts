@@ -10,7 +10,6 @@ import {
 import { Router } from '@angular/router';
 import {
   ActionSheetController,
-  AlertController,
   IonBadge,
   IonBreadcrumb,
   IonBreadcrumbs,
@@ -43,6 +42,7 @@ import { TrainingSessionModalComponent } from 'src/app/components/trainingSessio
 import { TrainingSessionModel, TrainingSkillModel } from 'src/app/models/training';
 import { TrainingService } from 'src/app/services/training/training.service';
 import { UsersService } from 'src/app/services/users/users.service';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 
 @Component({
   selector: 'app-trainings-list',
@@ -71,7 +71,7 @@ export class TrainingsListPage implements OnInit {
   private readonly usersService = inject(UsersService);
   private readonly trainingService = inject(TrainingService);
   private readonly router = inject(Router);
-  private readonly alertCtrl = inject(AlertController);
+  private readonly dialogService = inject(DialogService);
   private readonly actionSheetCtrl = inject(ActionSheetController);
   private readonly modalCtrl = inject(ModalController);
   private readonly toastCtrl = inject(ToastController);
@@ -144,32 +144,18 @@ export class TrainingsListPage implements OnInit {
   }
 
   async createSkill(): Promise<void> {
-    const alert = await this.alertCtrl.create({
-      header: 'Nuovo allenamento / skill',
+    const name = await this.dialogService.prompt({
+      title: 'Nuovo allenamento / skill',
       message: 'Inserisci il nome dell\'attività da tracciare (es. Corsa, Double Unders, Nuoto).',
-      inputs: [
-        {
-          name: 'name',
-          type: 'text',
-          placeholder: 'Es. Corsa',
-        },
-      ],
-      buttons: [
-        {
-          text: 'Annulla',
-          role: 'cancel',
-        },
-        {
-          text: 'Crea',
-          role: 'confirm',
-        },
-      ],
+      label: 'Nome attività',
+      placeholder: 'Es. Corsa',
+      tone: 'primary',
+      icon: 'add-circle-outline',
+      confirmText: 'Crea',
+      cancelText: 'Annulla',
     });
 
-    await alert.present();
-    const { data, role } = await alert.onDidDismiss();
-    const name = data?.values?.name?.trim();
-    if (role === 'confirm' && name && this.userKey()) {
+    if (name && this.userKey()) {
       try {
         await this.trainingService.createSkill(this.userKey(), name);
         await this.showToast(`"${name}" aggiunto agli allenamenti`, 'success');
@@ -245,25 +231,17 @@ export class TrainingsListPage implements OnInit {
   }
 
   private async renameSkill(skill: TrainingSkillModel): Promise<void> {
-    const alert = await this.alertCtrl.create({
-      header: 'Rinomina allenamento',
-      inputs: [
-        {
-          name: 'name',
-          type: 'text',
-          value: skill.name,
-          placeholder: 'Nome allenamento',
-        },
-      ],
-      buttons: [
-        { text: 'Annulla', role: 'cancel' },
-        { text: 'Salva', role: 'confirm' },
-      ],
+    const newName = await this.dialogService.prompt({
+      title: 'Rinomina allenamento',
+      label: 'Nuovo nome',
+      placeholder: 'Nome allenamento',
+      value: skill.name,
+      tone: 'primary',
+      icon: 'create-outline',
+      confirmText: 'Salva',
+      cancelText: 'Annulla',
     });
-    await alert.present();
-    const { data, role } = await alert.onDidDismiss();
-    const newName = data?.values?.name?.trim();
-    if (role === 'confirm' && newName && newName !== skill.name && this.userKey()) {
+    if (newName && newName !== skill.name && this.userKey()) {
       try {
         await this.trainingService.renameSkill(this.userKey(), skill.key, newName);
         await this.showToast('Allenamento rinominato', 'success');
@@ -275,17 +253,15 @@ export class TrainingsListPage implements OnInit {
   }
 
   private async confirmDeleteSkill(skill: TrainingSkillModel): Promise<void> {
-    const alert = await this.alertCtrl.create({
-      header: 'Elimina allenamento',
+    const confirmed = await this.dialogService.confirm({
+      title: 'Elimina allenamento',
       message: `Sei sicuro di voler eliminare "${skill.name}" e tutte le sue ${skill.sessions.length} sessioni registrate?`,
-      buttons: [
-        { text: 'Annulla', role: 'cancel' },
-        { text: 'Elimina', role: 'destructive' },
-      ],
+      tone: 'danger',
+      icon: 'trash-outline',
+      confirmText: 'Elimina',
+      cancelText: 'Annulla',
     });
-    await alert.present();
-    const { role } = await alert.onDidDismiss();
-    if (role === 'destructive' && this.userKey()) {
+    if (confirmed && this.userKey()) {
       try {
         await this.trainingService.deleteSkill(this.userKey(), skill.key);
         await this.showToast(`"${skill.name}" eliminato`, 'success');

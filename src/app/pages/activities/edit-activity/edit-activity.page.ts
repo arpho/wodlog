@@ -1,4 +1,5 @@
 import { UserMenuComponent } from '../../../components/userMenu/user-menu.component';
+import { DialogService } from 'src/app/services/dialog/dialog.service';
 import { calculatorOutline, closeOutline, trophyOutline, timeOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
 import { Component, computed, OnDestroy, OnInit, signal } from '@angular/core';
@@ -10,7 +11,6 @@ import {
   IonTitle,
   IonToolbar,
   ToastController,
-  AlertController,
   IonButtons,
   IonButton,
   IonIcon,
@@ -152,40 +152,30 @@ activity= signal(new ActivityModel())
     private router: Router,
     private users: UsersService,
     private service: ActivityService,
-    private alertCtrl: AlertController,
+    private dialogService: DialogService,
     private toater: ToastController
   ) {
     addIcons({ calculatorOutline, closeOutline, trophyOutline, timeOutline });
   }
   ngOnDestroy(): void {
-    if(this.changed){
-      const alert = this.alertCtrl.create({
-        header: 'Modifiche non salvate',
-        message: 'Vuoi salvare le modifiche al pr?',
-        buttons: [
-          {
-            text: 'Annulla',
-            role: 'cancel',
-            cssClass: 'secondary',
-            handler: () => {
-              console.log('Confirm Cancel');
-            },
-          },
-          {
-            text: 'Salva',
-            handler: () => {
-              console.log('Confirm Ok');
-              this.updateActivity(this.activity())
-            },
-          },
-        ],
-      });
-      alert.then(res=>{
-        res.present()
-
-      })
+    if (this.changed) {
+      const currentActivity = this.activity();
+      void this.dialogService
+        .confirm({
+          title: 'Modifiche non salvate',
+          message: 'Vuoi salvare le modifiche effettuate a questo PR?',
+          tone: 'warning',
+          icon: 'save-outline',
+          confirmText: 'Salva',
+          cancelText: 'Scarta',
+        })
+        .then((confirmed) => {
+          if (confirmed) {
+            this.updateActivity(currentActivity);
+          }
+        });
     }
-this.subscriptions.unsubscribe()
+    this.subscriptions.unsubscribe();
   }
 
   ngOnInit() {
