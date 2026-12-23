@@ -2,6 +2,13 @@
 
 Tutte le novità e gli aggiornamenti del progetto WodLog.
 
+## Dicembre 2026 (v2.5.0)
+
+### Nuovi Dialog & Toast Glassmorphism (Bottom Sheet Mobile)
+- **UX (Sistema Dialog Centralizzato)**: Introdotti `DialogService` e `AppDialogComponent` in stile Glassmorphism coerente con tutti i temi dell'app, con icona contestuale in badge circolare colorato (eliminazioni, PR, conferme, prompt), apertura come **bottom sheet** comodo col pollice su smartphone e dialog centrato su desktop.
+- **UX (Rimozione Alert Stock & `window.confirm`)**: Sostituiti tutti gli `AlertController` standard e l'ultimo `window.confirm()` nativo (PR, WOD del Box, Libreria WOD, Allenamenti/Skill, Gestione Utenti e grafico PR) con i nuovi dialog glassmorphism.
+- **UX (Toast Glassmorphism)**: Aggiornato lo stile globale di tutti gli `ion-toast` con pillole floating arrotondate, effetto vetro sfocato e ombra morbida.
+
 ## Dicembre 2026 (v2.4.2)
 
 ### Badge Rapido Aggiornamento in Testa all'App
